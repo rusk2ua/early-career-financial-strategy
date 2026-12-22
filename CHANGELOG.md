@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.22.4
+
+- Every page now ends with a note that the site is educational, isn't financial advice, and should be checked against your own circumstances.
+
 ## 2026.12.22.3
 
 - Edits in `src/` now publish to the live site automatically, once the tests pass.

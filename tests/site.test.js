@@ -50,3 +50,6 @@ test('each calculator lists its sources for the PDF, and all of them are on the 
 test('regression: PDF text avoids the half sign, which cuts off the rest of a line', () => {
   assert.ok(fs.readFileSync('docs/js/pdf.js', 'utf8').includes("replace(/(\\d)½/g, '$1 1/2')"));
 });
+test('every page ends with the not-financial-advice note', () => {
+  for (const f of files) { const foot = page[f].split('<footer>')[1]; assert.ok(foot.includes("It isn't financial advice") && foot.includes('fee-only financial advisor'), f); }
+});
