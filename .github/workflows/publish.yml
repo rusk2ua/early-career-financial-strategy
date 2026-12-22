@@ -1,0 +1,34 @@
+name: Publish site
+
+# Rebuilds the pages in docs/ whenever their source changes on main.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tools/build.js', 'docs/js/calc.js']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+# Runs wait their turn. Canceling one midway could commit the pages without publishing them.
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Rebuild, test and commit
+        id: build
+        run: ./tools/publish.sh
+      # GitHub doesn't republish a site after a workflow's own commit, so ask it to.
+      - name: Update the live site
+        if: steps.build.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}

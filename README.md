@@ -4,7 +4,7 @@ A plain-English guide for people in their 20s who want the option to retire betw
 
 **Site:** https://rusk2ua.github.io/early-career-financial-strategy/
 
-Version: 2026.12.22.2
+Version: 2026.12.22.3
 
 ## What's here
 
@@ -18,16 +18,13 @@ In the repo, open **Settings > Pages**. Under **Build and deployment**, choose *
 
 ## Change something
 
-You need Node 20 or later. There's nothing to install.
+Edit the text in `src/pages/`, a yearly figure in `src/figures.json`, or a link in `src/sources.json`, and commit to `main`. You can do this on github.com. GitHub then rebuilds the pages, runs the tests and updates the live site, usually within a few minutes. Progress shows under the **Actions** tab.
 
-1. Edit the text in `src/pages/`, or a yearly figure in `src/figures.json`.
-2. Run `node tools/build.js` to rebuild the pages in `docs/`.
-3. Run `npm test`.
-4. Commit both `src/` and `docs/`.
+If a test fails, the site stays as it was and GitHub emails you. The failed run says what to fix.
 
-Editing `src/` alone doesn't change the live site. The `docs/` files are what GitHub Pages serves, so step 2 matters.
+Don't edit `docs/*.html` or `docs/js/figures.js` by hand, because the build overwrites them. Styles are in `docs/css/`, calculator code is in `docs/js/`, and all of the math is in `docs/js/calc.js`. Those publish as soon as you commit them.
 
-Don't edit `docs/*.html` or `docs/js/figures.js` by hand, because the build overwrites them. Styles are in `docs/css/`, calculator code is in `docs/js/`, and all of the math is in `docs/js/calc.js`.
+The rebuild adds its own commit to `main`, so run `git pull --rebase` before you work on a local copy. To build and test on your computer, you need Node 20 or later: run `node tools/build.js`, then `npm test`.
 
 To preview locally, run `python3 -m http.server -d docs` and open http://localhost:8000. Opening the files directly won't run the calculators.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.22.3
+
+- Edits in `src/` now publish to the live site automatically, once the tests pass.
+- Each generated page says which source file to edit.
+
 ## 2026.12.22.2
 
 - Every calculator can now save a formatted PDF with the result, inputs, chart, full table and method, plus clickable links to the official figures. Reset offers to save a PDF or CSV first.
