@@ -1,0 +1,46 @@
+<!--{"title":"2027 numbers","description":"2027 contribution limits, tax brackets and income limits for early-career savers, with official sources.","script":"numbers.js"}-->
+<h1>The 2027 numbers</h1>
+<p class="lede">The official limits and tax figures this site uses, checked in December 2026.</p>
+<div class="row"><button type="button" class="go" id="download">Download as CSV</button></div>
+<div class="read">
+<div class="scroll" tabindex="0" role="region" aria-label="Contribution limits"><table><caption>How much you can put in, under age 50</caption>
+<thead><tr><th scope="col">Account</th><th scope="col" class="n">2026</th><th scope="col" class="n">2027</th></tr></thead><tbody>
+<tr><th scope="row">401(k), 403(b), 457(b) or TSP</th><td class="n">{{$k401Prev}}</td><td class="n">{{$k401}}</td></tr>
+<tr><th scope="row">All money into one employer's 401(k)</th><td class="n">$72,000</td><td class="n">{{$k415}}</td></tr>
+<tr><th scope="row">IRA, Roth and traditional combined</th><td class="n">{{$iraPrev}}</td><td class="n">{{$ira}}</td></tr>
+<tr><th scope="row">HSA, coverage for just you</th><td class="n">{{$hsaSelfPrev}}</td><td class="n">{{$hsaSelf}}</td></tr>
+<tr><th scope="row">HSA, family coverage</th><td class="n">{{$hsaFamilyPrev}}</td><td class="n">{{$hsaFamily}}</td></tr>
+</tbody></table></div>
+<p>At 50 and over, you can add {{$k401CatchUp50}} to a 401(k) and {{$iraCatchUp}} to an IRA. At 60 to 63, the 401(k) extra is {{$k401CatchUp60}} instead.</p>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="Federal tax brackets"><table><caption>Federal income tax for 2027, on income after the standard deduction</caption>
+<thead><tr><th scope="col">Rate</th><th scope="col" class="n">Single</th><th scope="col" class="n">Head of household</th><th scope="col" class="n">Married filing jointly</th></tr></thead><tbody>
+{{ex.bracketRows}}
+<tr><th scope="row">Standard deduction</th><td class="n">{{$status.single.std}}</td><td class="n">{{$status.hoh.std}}</td><td class="n">{{$status.joint.std}}</td></tr>
+</tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Income limits"><table><caption>Income limits for 2027</caption>
+<thead><tr><th scope="col">Rule</th><th scope="col" class="n">Single</th><th scope="col" class="n">Head of household</th><th scope="col" class="n">Married filing jointly</th></tr></thead><tbody>
+<tr><th scope="row">Roth IRA: full amount up to</th><td class="n">{{$status.single.rothLo}}</td><td class="n">{{$status.hoh.rothLo}}</td><td class="n">{{$status.joint.rothLo}}</td></tr>
+<tr><th scope="row">Roth IRA: nothing directly from</th><td class="n">{{$status.single.rothHi}}</td><td class="n">{{$status.hoh.rothHi}}</td><td class="n">{{$status.joint.rothHi}}</td></tr>
+<tr><th scope="row">Saver's Match: full 50% up to</th><td class="n">{{$status.single.matchFull}}</td><td class="n">{{$status.hoh.matchFull}}</td><td class="n">{{$status.joint.matchFull}}</td></tr>
+<tr><th scope="row">Saver's Match: ends at</th><td class="n">{{$status.single.matchEnd}}</td><td class="n">{{$status.hoh.matchEnd}}</td><td class="n">{{$status.joint.matchEnd}}</td></tr>
+<tr><th scope="row">0% tax on long-term gains: taxable income up to</th><td class="n">{{$status.single.zeroGains}}</td><td class="n">{{$status.hoh.zeroGains}}</td><td class="n">{{$status.joint.zeroGains}}</td></tr>
+</tbody></table></div>
+<div class="read">
+<p>Social Security tax is 6.2% of pay up to {{$ssWageBase}}. Medicare tax is 1.45% of all pay, plus 0.9% on high incomes.</p>
+<h2>Where these come from</h2>
+<ul>
+<li><a href="https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500">IRS: 401(k) and IRA limits for 2027</a></li>
+<li><a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts">IRS: tax brackets and standard deduction for 2027</a></li>
+<li><a href="https://www.rubricfinancial.com/insights/2027-tax-inflation-adjustments">Rubric Financial: head of household brackets and capital gains thresholds</a>, from IRS Revenue Procedure 2026-35</li>
+<li><a href="https://irahelp.com/irs-announces-2027-ira-and-retirement-plan-dollar-limits/">Ed Slott and Company: the $75,000 total 401(k) limit</a>, from IRS Notice 2026-66</li>
+<li><a href="https://www.irs.gov/pub/irs-drop/rp-26-24.pdf">IRS Revenue Procedure 2026-24: HSA limits</a></li>
+<li><a href="https://www.irs.gov/credits-deductions/savers-match">IRS: Saver's Match</a></li>
+<li><a href="https://public-inspection.federalregister.gov/2026-21796.pdf">Social Security Administration: 2027 wage base</a></li>
+<li><a href="https://www.bls.gov/news.release/wkyeng.htm">Bureau of Labor Statistics: earnings by age, third quarter 2026</a></li>
+<li><a href="https://www.federalreserve.gov/releases/g19/current/">Federal Reserve: credit card interest rates</a></li>
+<li><a href="https://edfinancial.studentaid.gov/RAP">Federal Student Aid: Repayment Assistance Plan</a></li>
+<li><a href="https://www.ssa.gov/OACT/TRSUM/index.html">Social Security and Medicare Trustees: 2026 summary</a></li>
+<li><a href="https://spglobal.com/spdji/en/documents/spiva/spiva-us-year-end-2025.pdf">S&amp;P: how active funds did in 2025</a></li>
+</ul>
+</div>

@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { render } from '../tools/build.js';
+const files = fs.readdirSync('src/pages');
+const page = Object.fromEntries(files.map((f) => [f, fs.readFileSync('docs/' + f, 'utf8')]));
+
+test('docs/ is up to date with src/', () => { for (const f of files) assert.equal(page[f], render(f), `${f}: run node tools/build.js`); });
+test('internal links and anchors exist', () => {
+  for (const f of files) for (const [, h] of page[f].matchAll(/href="([^"]+)"/g)) {
+    if (/^(https:|data:)/.test(h)) continue;
+    const [p, a] = h.split('#');
+    if (p) assert.ok(fs.existsSync('docs/' + p), `${f} -> ${h}`);
+    if (a) assert.ok(page[p || f].includes(`id="${a}"`), `${f} -> ${h}`);
+  }
+});
+test('nothing loads from another site, and connections are blocked', () => {
+  for (const f of files) {
+    assert.ok(!/(src|srcset)="https?:/.test(page[f]), f);
+    assert.ok(page[f].includes("connect-src 'none'"), f);
+    assert.ok(page[f].includes("doesn't collect or store your data"), f);
+  }
+});
+test('no storage, cookies or network calls in the scripts', () => {
+  for (const f of fs.readdirSync('docs/js')) assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(fs.readFileSync('docs/js/' + f, 'utf8')), f);
+});
+test('every calculator has Reset, a save-first prompt and a download', () => {
+  const calcs = files.filter((f) => page[f].includes('<form'));
+  assert.equal(calcs.length, 4);
+  for (const f of calcs) for (const id of ['reset-open', 'reset-save', 'download']) assert.ok(page[f].includes(`id="${id}"`), f + id);
+});
+test('no leftover template tags', () => { for (const f of files) assert.ok(!/\{\{|undefined|NaN/.test(page[f]), f); });
+test('regression: no control inside a form is named "reset", which would mask form.reset()', () => {
+  for (const f of files) assert.ok(!/(id|name)="(reset|submit)"/.test(page[f]), f);
+});

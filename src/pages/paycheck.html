@@ -1,0 +1,26 @@
+<!--{"title":"Paycheck and budget calculator","description":"Estimate your 2027 take-home pay and see what's left after savings and bills.","script":"paycheck.js","nav":"calculators.html"}-->
+<h1>Paycheck and budget</h1>
+<p class="lede">See what you'd take home in 2027, and whether your plan fits.</p>
+<div class="calc"><form autocomplete="off" novalidate>
+<fieldset><legend>Your pay</legend>
+{{field salary|Yearly pay before tax|61000|5000|1000000|any|$||}}
+<div class="f"><label for="status">Tax filing status</label><select id="status" name="status" autocomplete="off"><option value="single">Single</option><option value="hoh">Head of household</option><option value="joint">Married filing jointly</option></select><small>Married assumes yours is the only income.</small></div>
+<div class="f"><label for="freq">Paid</label><select id="freq" name="freq" autocomplete="off"><option value="26">Every two weeks</option><option value="24">Twice a month</option><option value="52">Weekly</option><option value="12">Monthly</option></select></div>
+{{field statePct|State and local income tax|4|0|15|any||%|A rough average rate. Enter 0 if your state has none.}}
+</fieldset>
+<fieldset><legend>Out of your paycheck</legend>
+{{field k401Pct|You put in your 401(k)|6|0|100|any||% of pay|}}
+<div class="f"><label for="k401Type">401(k) type</label><select id="k401Type" name="k401Type" autocomplete="off"><option value="pretax">Pre-tax</option><option value="roth">Roth</option></select></div>
+{{field matchRatePct|Employer matches|50|0|300|any||%|50% means 50 cents for each dollar you put in.}}
+{{field matchUpToPct|On the first|6|0|100|any||% of pay|}}
+{{field premiumMonthly|Health premium per month|130|0|5000|any|$||}}
+{{field hsaMonthly|HSA per month|0|0|1000|any|$||}}
+</fieldset>
+<fieldset><legend>Out of your bank account, per month</legend>
+{{field rothIraMonthly|Roth IRA|200|0|5000|any|$||}}
+{{field rentMonthly|Rent or mortgage|1350|0|50000|any|$||}}
+{{field debtMonthly|Debt payments|250|0|50000|any|$||}}
+{{field livingMonthly|Everything else|1650|0|50000|any|$||Food, transport, phone, fun.}}
+</fieldset>
+{{calc-end}}
+<div class="read"><h2>How it works</h2><p>It uses the 2027 federal brackets and standard deduction, 7.65% for Social Security and Medicare, and the state rate you enter. It assumes no other income, credits or itemized deductions, and that premiums and HSA money come out before tax. Your real paycheck will differ a little.</p></div>
