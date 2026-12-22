@@ -25,7 +25,8 @@ calculator({
     if (r.rothIra > r.rothLimit) warnings.push(r.rothLimit === 0
       ? 'Your income is above the 2027 limit for putting money directly in a Roth IRA.'
       : `The most you can put in a Roth IRA for 2027 at this income is ${usd(r.rothLimit)}, or ${usd(Math.floor(r.rothLimit / 12))} a month.`);
-    if (r.hsa > F.hsaSelf) warnings.push(`The 2027 HSA limit is ${usd(F.hsaSelf)} for self-only coverage and ${usd(F.hsaFamily)} for family coverage.`);
+    if (r.hsa > F.hsaFamily) warnings.push(`That's more than the 2027 HSA limit, which is ${usd(F.hsaFamily)} with family coverage and ${usd(F.hsaSelf)} with coverage for just you.`);
+    else if (r.hsa > F.hsaSelf) warnings.push(`This HSA amount is fine if your plan covers your family. With coverage for just you, the 2027 limit is ${usd(F.hsaSelf)}.`);
     if (r.saversMatch >= 1) warnings.push(`You may qualify for a federal Saver's Match of about ${usd(r.saversMatch)}. You must be 18 or older, not a full-time student, and not claimed as a dependent.`);
     const line = (name, y) => [name, usd(y / n), usd(y / 12), usd(y)];
     const items = [['Gross pay', r.salary], ['Federal income tax', -r.federal], ['Social Security and Medicare', -r.payroll], ['State and local tax', -r.state],

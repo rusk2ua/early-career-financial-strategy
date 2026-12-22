@@ -52,3 +52,9 @@ test('debt: equal rates tie, high rates favor payoff, tiny payments are refused'
   assert.equal(debtVsInvest({ ...d, aprPct: 22.36, minimum: 100 }).error, 'minimum');
 });
 test('formatting', () => { assert.equal(usd(-1234.5), '-$1,235'); assert.equal(toCsv([['a,b', 1]]), '"a,b",1\r\n'); });
+test('suggested savings stay finite at the edges of the form', () => {
+  for (const returnPct of [0, 15]) for (const inflationPct of [0, 10]) for (const balance of [0, 5e7]) for (const [age, retireAge] of [[14, 75], [74, 75]]) {
+    const { needed } = retireTarget({ age, retireAge, spending: 45000, withdrawalPct: 3.5, balance, monthly: 0, returnPct, inflationPct, realRaisePct: 0 });
+    assert.ok(Number.isFinite(needed) && needed >= 0);
+  }
+});

@@ -72,8 +72,7 @@ export function lineChart({ series, x, xTitle, fmt, label }) {
     cross.setAttribute('x1', px(i)); cross.setAttribute('x2', px(i)); cross.setAttribute('visibility', 'visible');
     tip.replaceChildren(el('div', '', `${xTitle} ${x[i]}`), ...series.map((d) => el('div', '', `${d.name}: ${fmt(d.values[i])}`)));
     tip.hidden = false;
-    const at = s.offsetLeft + px(i) / W * r.width + 16;
-    const left = (at || r.left - box.getBoundingClientRect().left + px(i) / W * r.width + 16);
+    const left = r.left - box.getBoundingClientRect().left + px(i) / W * r.width + 16;
     tip.style.left = Math.max(4, left + tip.offsetWidth > box.clientWidth ? left - tip.offsetWidth - 32 : left) + 'px';
   };
   const leave = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
