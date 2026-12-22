@@ -1,0 +1,19 @@
+<!--{"title":"Growth and the cost of waiting","description":"See what monthly investing could become, in today's money, and what waiting or higher fees would cost.","script":"growth.js","nav":"calculators.html"}-->
+<h1>Growth and the cost of waiting</h1>
+<p class="lede">See what monthly investing could turn into, in money that means something today.</p>
+<div class="calc"><form autocomplete="off" novalidate>
+<fieldset><legend>Your plan</legend>
+{{field age|Your age now|25|14|80|1|||}}
+{{field stopAge|Invest until age|60|15|90|1|||}}
+{{field balance|Already invested|0|0|10000000|any|$||}}
+{{field monthly|You invest each month|300|0|100000|any|$||Count your employer's match too.}}
+{{field raise|Raise that every year by|3|0|20|any||%|3% keeps up with inflation.}}
+{{field delay|What if you waited?|5|0|40|1||years|}}
+</fieldset>
+<fieldset><legend>Assumptions</legend>
+{{field ret|Yearly return before fees|8|0|15|any||%|}}
+{{field infl|Inflation|3|0|10|any||%|}}
+{{field fee|Yearly fund fees|0.05|0|3|any||%|}}
+</fieldset>
+{{calc-end}}
+<div class="read"><h2>How it works</h2><p>Money goes in at the end of each month and grows at a steady rate. Real markets don't move in a straight line, so treat the result as a middle guess. Try 6% as well as 8% to see a range.</p></div>

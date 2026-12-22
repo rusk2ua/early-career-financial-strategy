@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Growth and the cost of waiting | Early Career Financial Strategy</title>
+<meta name="description" content="See what monthly investing could become, in today's money, and what waiting or higher fees would cost.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23d6336c' d='M0 3h4v10H0z'/%3E%3Cpath fill='%232f5fe0' d='M5 3h5v10H5z'/%3E%3Cpath fill='%230b8f7a' d='M11 3h5v10h-5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/growth.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="wordmark" href="index.html">Early Career Financial Strategy</a>
+<nav class="main" aria-label="Main"><a href="index.html">Start here</a><a href="debt.html">Debt and savings</a><a href="accounts.html">Accounts</a><a href="investing.html">Investing</a><a href="work.html">Work and pay</a><a href="retire-early.html">Retire early</a><a href="calculators.html" aria-current="page">Calculators</a><a href="numbers.html">2027 numbers</a></nav></div></header>
+<main class="wrap" id="main">
+<h1>Growth and the cost of waiting</h1>
+<p class="lede">See what monthly investing could turn into, in money that means something today.</p>
+<div class="calc"><form autocomplete="off" novalidate>
+<fieldset><legend>Your plan</legend>
+<div class="f"><label for="age">Your age now</label><div class="in"><input type="number" id="age" name="age" value="25" min="14" max="80" step="1" inputmode="decimal" autocomplete="off" required aria-describedby="age-err"></div><div class="err" id="age-err" role="alert"></div></div>
+<div class="f"><label for="stopAge">Invest until age</label><div class="in"><input type="number" id="stopAge" name="stopAge" value="60" min="15" max="90" step="1" inputmode="decimal" autocomplete="off" required aria-describedby="stopAge-err"></div><div class="err" id="stopAge-err" role="alert"></div></div>
+<div class="f"><label for="balance">Already invested</label><div class="in"><span aria-hidden="true">$</span><input type="number" id="balance" name="balance" value="0" min="0" max="10000000" step="any" inputmode="decimal" autocomplete="off" required aria-describedby="balance-err"></div><div class="err" id="balance-err" role="alert"></div></div>
+<div class="f"><label for="monthly">You invest each month</label><div class="in"><span aria-hidden="true">$</span><input type="number" id="monthly" name="monthly" value="300" min="0" max="100000" step="any" inputmode="decimal" autocomplete="off" required aria-describedby="monthly-err monthly-hint"></div><small id="monthly-hint">Count your employer's match too.</small><div class="err" id="monthly-err" role="alert"></div></div>
+<div class="f"><label for="raise">Raise that every year by</label><div class="in"><input type="number" id="raise" name="raise" value="3" min="0" max="20" step="any" inputmode="decimal" autocomplete="off" required aria-describedby="raise-err raise-hint"><span aria-hidden="true">%</span></div><small id="raise-hint">3% keeps up with inflation.</small><div class="err" id="raise-err" role="alert"></div></div>
+<div class="f"><label for="delay">What if you waited?</label><div class="in"><input type="number" id="delay" name="delay" value="5" min="0" max="40" step="1" inputmode="decimal" autocomplete="off" required aria-describedby="delay-err"><span aria-hidden="true">years</span></div><div class="err" id="delay-err" role="alert"></div></div>
+</fieldset>
+<fieldset><legend>Assumptions</legend>
+<div class="f"><label for="ret">Yearly return before fees</label><div class="in"><input type="number" id="ret" name="ret" value="8" min="0" max="15" step="any" inputmode="decimal" autocomplete="off" required aria-describedby="ret-err"><span aria-hidden="true">%</span></div><div class="err" id="ret-err" role="alert"></div></div>
+<div class="f"><label for="infl">Inflation</label><div class="in"><input type="number" id="infl" name="infl" value="3" min="0" max="10" step="any" inputmode="decimal" autocomplete="off" required aria-describedby="infl-err"><span aria-hidden="true">%</span></div><div class="err" id="infl-err" role="alert"></div></div>
+<div class="f"><label for="fee">Yearly fund fees</label><div class="in"><input type="number" id="fee" name="fee" value="0.05" min="0" max="3" step="any" inputmode="decimal" autocomplete="off" required aria-describedby="fee-err"><span aria-hidden="true">%</span></div><div class="err" id="fee-err" role="alert"></div></div>
+</fieldset>
+<div class="row"><button type="button" id="reset-open">Reset</button></div>
+<p class="private">Nothing you type is stored or sent. It's gone when you reset or close the page.</p>
+</form>
+<section aria-label="Your result">
+<p class="answer" id="answer" aria-live="polite">This calculator needs JavaScript turned on.</p><p id="detail"></p>
+<div id="warn"></div>
+<div class="row"><button type="button" class="go" id="download" disabled>Download as CSV</button></div>
+<div id="out"></div>
+</section></div>
+<dialog aria-labelledby="dlg-t"><h2 id="dlg-t">Save your results first?</h2>
+<p>Resetting clears your numbers and brings back the example. This site keeps no copy.</p>
+<div class="row"><button type="button" class="go" id="reset-save">Download, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>
+<div class="read"><h2>How it works</h2><p>Money goes in at the end of each month and grows at a steady rate. Real markets don't move in a straight line, so treat the result as a middle guess. Try 6% as well as 8% to see a range.</p></div>
+</main>
+<footer><div class="wrap">
+<p><strong>This site doesn't collect or store your data.</strong> No accounts, cookies, trackers or ads. <a href="about.html">How that works</a></p>
+<p>General education, not personal financial, tax or legal advice. Uses 2027 US federal figures, checked December 2026. <a href="https://github.com/rusk2ua/early-career-financial-strategy">Source on GitHub</a></p>
+</div></footer>
+</body>
+</html>

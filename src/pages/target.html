@@ -1,0 +1,21 @@
+<!--{"title":"Retire-early target","description":"How much you need to retire early, whether you're on track, and what to save each month.","script":"target.js","nav":"calculators.html"}-->
+<h1>Retire-early target</h1>
+<p class="lede">Find out how much you'd need, and whether you're heading there.</p>
+<div class="calc"><form autocomplete="off" novalidate>
+<fieldset><legend>Your goal</legend>
+{{field age|Your age now|25|14|74|1|||}}
+{{field retireAge|Stop working at|57|15|75|1|||}}
+{{field spending|Yearly spending in retirement|45000|1000|1000000|any|$||In today's money. Include tax and health insurance.}}
+</fieldset>
+<fieldset><legend>Where you are</legend>
+{{field balance|Saved for retirement so far|5000|0|50000000|any|$||}}
+{{field monthly|You save each month|760|0|100000|any|$||Count your employer's match too.}}
+</fieldset>
+<fieldset><legend>Assumptions</legend>
+{{field returnPct|Yearly return|8|0|15|any||%|}}
+{{field inflationPct|Inflation|3|0|10|any||%|}}
+{{field realRaisePct|Your savings grow faster than inflation by|1|0|10|any||%|}}
+{{field withdrawalPct|Share you spend each year in retirement|3.5|2|6|any||%|3.5% suits a retirement of about 40 years.}}
+</fieldset>
+{{calc-end}}
+<div class="read"><h2>How it works</h2><p>Your target is yearly spending divided by the share you'd spend each year. It leaves out Social Security, so there's some cushion. Returns are assumed to be steady, which real ones never are.</p></div>

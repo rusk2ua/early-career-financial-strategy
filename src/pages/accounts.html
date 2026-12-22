@@ -1,0 +1,56 @@
+<!--{"title":"Accounts","description":"401(k), Roth IRA, HSA and the new federal Saver's Match: which to use first in your 20s."}-->
+<div class="read">
+<h1>Which account gets the money?</h1>
+<p class="lede">An account is just a container with tax rules. You pick the container first, then choose investments to put inside it.</p>
+
+<h2 id="match">Start with the 401(k) match</h2>
+<p>A common match is 50% of the first 6% you put in. On $61,000, you'd put in $3,660 and your employer would add {{ex.match61}}. Nothing else on this site beats that.</p>
+<p>If you were enrolled automatically, check your rate. Many plans start people at 3%, which can leave half the match behind. A 403(b), a 457(b) or the federal TSP works much the same way.</p>
+<p>Going from 6% to 10% on that salary puts {{ex.extra61}} more a month into your account, but your take-home drops only about {{ex.cost61}}. The rest comes from paying less tax.</p>
+
+<h2 id="roth">Roth or pre-tax?</h2>
+<p><strong>Roth</strong> means you pay tax now and none on qualified withdrawals later. <strong>Pre-tax</strong> means you skip tax now and pay it when you take the money out. If your tax rate is the same both times, they come out exactly even. So the question is whether your rate is low now compared with later.</p>
+</div>
+<div class="scroll read stack" tabindex="0" role="region" aria-label="Roth or pre-tax by tax bracket"><table>
+<caption>For a single person in 2027, before any 401(k) contributions</caption>
+<thead><tr><th scope="col">Your top federal rate</th><th scope="col">Roughly</th><th scope="col">Lean toward</th></tr></thead>
+<tbody>
+<tr><th scope="row">10% or 12%</th><td>Pay up to {{ex.line22}}</td><td>Roth. This may be the lowest rate you ever pay.</td></tr>
+<tr><th scope="row">22%</th><td>Pay up to {{ex.line24}}</td><td>Some of each.</td></tr>
+<tr><th scope="row">24% or more</th><td>Pay above that</td><td>Pre-tax 401(k), plus a Roth IRA if you're eligible.</td></tr>
+</tbody></table></div>
+<div class="read">
+<p>At $80,000, only the top {{ex.top22at80}} of your pay is taxed at 22%. Pre-tax contributions up to that amount save you 22 cents on the dollar. Past that, you're back to saving 12 cents, and Roth looks better.</p>
+<p>A Roth IRA has two more things going for it if you want to retire early:</p>
+<ul>
+<li><strong>You can take out what you put in at any age,</strong> with no tax or penalty. Growth has to stay until 59½ in most cases.</li>
+<li><strong>It's yours.</strong> It isn't tied to a job, and you pick the investments.</li>
+</ul>
+<p>Don't treat it as a spending account, though. The room you use up each year doesn't come back.</p>
+<div class="note"><p><strong>You can still fund 2026.</strong> The deadline for 2026 IRA contributions is April 15, 2027. The limit is {{$iraPrev}} for each year.</p></div>
+
+<h2 id="savers-match">New for 2027: the Saver's Match</h2>
+<p>If you earn less, the federal government will now add to your retirement savings. It matches up to 50% of the first $2,000 you put in, so as much as $1,000 a year.</p>
+<ul>
+<li>Single filers get the full 50% with income up to {{$status.single.matchFull}}. It shrinks from there and ends at {{$status.single.matchEnd}}. For married couples filing jointly, those points are {{$status.joint.matchFull}} and {{$status.joint.matchEnd}}.</li>
+<li>You have to be at least 18, not a full-time student, and not claimed as a dependent.</li>
+<li>Roth contributions count, but the match itself goes into a pre-tax account. If you only have a Roth IRA, you may need to open a traditional IRA to receive it.</li>
+<li>You claim it on your 2027 tax return, which you'll file in 2028.</li>
+</ul>
+<p>Worked part of the year, or in your first job after graduating? Your income for the year might be low enough. The <a href="https://www.irs.gov/credits-deductions/savers-match">IRS page</a> has the details.</p>
+
+<h2 id="hsa">If you have an HSA</h2>
+<p>A health savings account comes with certain high-deductible health plans. Money goes in untaxed, grows untaxed, and comes out untaxed for medical costs. For 2027 you can put in {{$hsaSelf}} with coverage for just you, or {{$hsaFamily}} with family coverage.</p>
+<p>If your employer adds money, take it. Choose the health plan because it suits your health, not to get the account.</p>
+
+<h2 id="high-income">When you earn more</h2>
+<p>For 2027, you can put the full amount directly in a Roth IRA if you're single with income up to {{$status.single.rothLo}}. Your limit shrinks to zero at {{$status.single.rothHi}}. For married couples filing jointly, it runs from {{$status.joint.rothLo}} to {{$status.joint.rothHi}}.</p>
+<p>Two workarounds are worth knowing by name:</p>
+<ul>
+<li><strong>Backdoor Roth IRA:</strong> you put after-tax money in a traditional IRA, then convert it. If you already hold pre-tax money in any traditional IRA, part of the conversion gets taxed, so check that first.</li>
+<li><strong>Mega backdoor Roth:</strong> some large employers let you add after-tax money to your 401(k) and convert it to Roth. The 2027 cap on everything going into your 401(k) is {{$k415}}. That leaves {{ex.megaRoom}} for the match and after-tax money combined. Skip it until you're already filling your 401(k) and Roth IRA.</li>
+</ul>
+
+<h2>Have kids, or planning to?</h2>
+<p>Children who are US citizens born from 2025 through 2028 can get a one-time $1,000 federal deposit in a Trump Account. Claim it, along with any money your employer adds. After that, fund your own retirement first. They can borrow for college, but you can't borrow for retirement.</p>
+</div>
