@@ -22,12 +22,12 @@ test('nothing loads from another site, and connections are blocked', () => {
   }
 });
 test('no storage, cookies or network calls in the scripts', () => {
-  for (const f of fs.readdirSync('docs/js')) assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(fs.readFileSync('docs/js/' + f, 'utf8')), f);
+  for (const f of fs.readdirSync('docs/js').filter((n) => n.endsWith('.js'))) assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(fs.readFileSync('docs/js/' + f, 'utf8')), f);
 });
 test('every calculator has Reset, a save-first prompt and a download', () => {
   const calcs = files.filter((f) => page[f].includes('<form'));
   assert.equal(calcs.length, 4);
-  for (const f of calcs) for (const id of ['reset-open', 'reset-save', 'download']) assert.ok(page[f].includes(`id="${id}"`), f + id);
+  for (const f of calcs) for (const id of ['reset-open', 'reset-save', 'reset-save-pdf', 'download', 'download-pdf']) assert.ok(page[f].includes(`id="${id}"`), f + id);
 });
 test('no leftover template tags', () => { for (const f of files) assert.ok(!/\{\{|undefined|NaN/.test(page[f]), f); });
 test('regression: no control inside a form is named "reset", which would mask form.reset()', () => {
@@ -37,4 +37,14 @@ test('the Social Security assumption is stated, and the calculator starts from i
   for (const f of ['index.html', 'retire-early.html', 'about.html']) assert.ok(/70%/.test(page[f]) && /68/.test(page[f]), f);
   const F = JSON.parse(fs.readFileSync('src/figures.json', 'utf8'));
   assert.ok(page['target.html'].includes(`name="ssPct" value="${F.ssPlanPct}"`) && page['target.html'].includes(`name="ssAge" value="${F.ssPlanAge}"`));
+});
+test('each calculator lists its sources for the PDF, and all of them are on the 2027 page', () => {
+  for (const f of files.filter((n) => page[n].includes('<form'))) {
+    const list = page[f].match(/<ul id="sources">([\s\S]*?)<\/ul>/)[1], urls = [...list.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
+    assert.ok(urls.length >= 2 && page[f].includes('id="method"'), f);
+    for (const u of urls) assert.ok(page['numbers.html'].includes(`href="${u}"`), `${f}: ${u}`);
+  }
+});
+test('regression: PDF text avoids the half sign, which cuts off the rest of a line', () => {
+  assert.ok(fs.readFileSync('docs/js/pdf.js', 'utf8').includes("replace(/(\\d)½/g, '$1 1/2')"));
 });

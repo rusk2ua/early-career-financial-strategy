@@ -1,0 +1,14 @@
+[
+  { "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500", "label": "IRS: 401(k) and IRA limits for 2027", "calcs": ["paycheck", "growth", "target", "debt-vs-invest"] },
+  { "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts", "label": "IRS: tax brackets and standard deduction for 2027", "calcs": ["paycheck"] },
+  { "url": "https://www.rubricfinancial.com/insights/2027-tax-inflation-adjustments", "label": "Rubric Financial: head of household brackets and capital gains thresholds", "note": "from IRS Revenue Procedure 2026-35", "calcs": ["paycheck"] },
+  { "url": "https://irahelp.com/irs-announces-2027-ira-and-retirement-plan-dollar-limits/", "label": "Ed Slott and Company: the $75,000 total 401(k) limit", "note": "from IRS Notice 2026-66", "calcs": [] },
+  { "url": "https://www.irs.gov/pub/irs-drop/rp-26-24.pdf", "label": "IRS Revenue Procedure 2026-24: HSA limits", "calcs": ["paycheck"] },
+  { "url": "https://www.irs.gov/credits-deductions/savers-match", "label": "IRS: Saver's Match", "calcs": ["paycheck"] },
+  { "url": "https://www.federalregister.gov/d/2026-21796", "label": "Social Security Administration: 2027 wage base and benefit formula", "calcs": ["paycheck", "target"] },
+  { "url": "https://www.bls.gov/news.release/wkyeng.htm", "label": "Bureau of Labor Statistics: earnings by age, third quarter 2026", "calcs": ["paycheck", "target"] },
+  { "url": "https://www.federalreserve.gov/releases/g19/current/", "label": "Federal Reserve: credit card interest rates", "calcs": ["debt-vs-invest"] },
+  { "url": "https://edfinancial.studentaid.gov/RAP", "label": "Federal Student Aid: Repayment Assistance Plan", "calcs": ["debt-vs-invest"] },
+  { "url": "https://www.ssa.gov/OACT/TRSUM/index.html", "label": "Social Security and Medicare Trustees: 2026 summary", "calcs": ["target"] },
+  { "url": "https://spglobal.com/spdji/en/documents/spiva/spiva-us-year-end-2025.pdf", "label": "S&P: how active funds did in 2025", "calcs": ["growth"] }
+]

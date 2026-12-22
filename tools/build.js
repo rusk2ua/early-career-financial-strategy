@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const F = JSON.parse(fs.readFileSync(path.join(root, 'src/figures.json'), 'utf8'));
+const SOURCES = JSON.parse(fs.readFileSync(path.join(root, 'src/sources.json'), 'utf8'));
 fs.writeFileSync(path.join(root, 'docs/js/figures.js'), '// Generated from src/figures.json by tools/build.js. Edit that file, not this one.\nexport const FIGURES = ' + JSON.stringify(F, null, 2) + ';\n');
 const C = await import('../docs/js/calc.js');
 const { usd } = C;
@@ -54,19 +55,24 @@ const calcEnd = `<div class="row"><button type="button" id="reset-open">Reset</b
 <section aria-label="Your result">
 <p class="answer" id="answer" aria-live="polite">This calculator needs JavaScript turned on.</p><p id="detail"></p>
 <div id="warn"></div>
-<div class="row"><button type="button" class="go" id="download" disabled>Download as CSV</button></div>
+<div class="row"><button type="button" class="go" id="download-pdf" disabled>Download as PDF</button><button type="button" id="download" disabled>Download as CSV</button></div>
+<p class="private" id="save-status" role="status"></p>
 <div id="out"></div>
 </section></div>
 <dialog aria-labelledby="dlg-t"><h2 id="dlg-t">Save your results first?</h2>
 <p>Resetting clears your numbers and brings back the example. This site keeps no copy.</p>
-<div class="row"><button type="button" class="go" id="reset-save">Download, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>`;
+<div class="row"><button type="button" class="go" id="reset-save-pdf">Save PDF, then reset</button><button type="button" id="reset-save">Save CSV, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>`;
+
+const esc = (s) => s.replace(/&/g, '&amp;');
+const sources = (calc) => `<ul${calc ? ' id="sources"' : ''}>\n` + SOURCES.filter((s) => !calc || s.calcs.includes(calc)).map((s) => `<li${s.note ? ` data-note="${s.note}"` : ''}><a href="${s.url}">${esc(s.label)}</a>${s.note ? `, ${s.note}` : ''}</li>`).join('\n') + '\n</ul>';
 
 export function render(file) {
   const raw = fs.readFileSync(path.join(root, 'src/pages', file), 'utf8');
   const [, head, body] = raw.match(/^<!--(.*?)-->\n([\s\S]*)$/);
   const m = JSON.parse(head);
   const inner = body
-    .replace(/\{\{calc-end\}\}/g, calcEnd)
+    .replace(/\{\{sources ?([\w-]*)\}\}/g, (_, c) => sources(c))
+    .replace(/\{\{calc-end\}\}/g, () => calcEnd)
     .replace(/\{\{field (.*?)\}\}/g, (_, s) => field(s))
     .replace(/\{\{ex\.(\w+)\}\}/g, (_, k) => { if (ex[k] === undefined) throw new Error(`${file}: no example "${k}"`); return ex[k]; })
     .replace(/\{\{\$([\w.]+)\}\}/g, (_, k) => { const v = k.split('.').reduce((o, p) => o?.[p], F); if (typeof v !== 'number') throw new Error(`${file}: no figure "${k}"`); return usd(v); });

@@ -11,7 +11,9 @@ const strip = (parts, label) => {
     const li = document.createElement('li'), i = document.createElement('i'), b = document.createElement('b');
     i.className = cls; b.textContent = usd(value / 12) + ' a month'; li.append(i, name, b); key.append(li);
   });
-  wrap.append(bar, key); return wrap;
+  wrap.append(bar, key);
+  wrap.spec = { parts: parts.map(([name, value, cls]) => ({ name, value, color: cls.replace('b', 'c'), text: usd(value / 12) + ' a month' })) };
+  return wrap;
 };
 
 calculator({

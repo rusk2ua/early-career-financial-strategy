@@ -45,13 +45,25 @@
 <section aria-label="Your result">
 <p class="answer" id="answer" aria-live="polite">This calculator needs JavaScript turned on.</p><p id="detail"></p>
 <div id="warn"></div>
-<div class="row"><button type="button" class="go" id="download" disabled>Download as CSV</button></div>
+<div class="row"><button type="button" class="go" id="download-pdf" disabled>Download as PDF</button><button type="button" id="download" disabled>Download as CSV</button></div>
+<p class="private" id="save-status" role="status"></p>
 <div id="out"></div>
 </section></div>
 <dialog aria-labelledby="dlg-t"><h2 id="dlg-t">Save your results first?</h2>
 <p>Resetting clears your numbers and brings back the example. This site keeps no copy.</p>
-<div class="row"><button type="button" class="go" id="reset-save">Download, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>
-<div class="read"><h2>How it works</h2><p>It uses the 2027 federal brackets and standard deduction, 7.65% for Social Security and Medicare, and the state rate you enter. It assumes no other income, credits or itemized deductions, and that premiums and HSA money come out before tax. Your real paycheck will differ a little.</p></div>
+<div class="row"><button type="button" class="go" id="reset-save-pdf">Save PDF, then reset</button><button type="button" id="reset-save">Save CSV, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>
+<div class="read"><h2>How it works</h2><p id="method">It uses the 2027 federal brackets and standard deduction, 7.65% for Social Security and Medicare, and the state rate you enter. It assumes no other income, credits or itemized deductions, and that premiums and HSA money come out before tax. Your real paycheck will differ a little.</p>
+<h2>Official figures and further reading</h2>
+<ul id="sources">
+<li><a href="https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500">IRS: 401(k) and IRA limits for 2027</a></li>
+<li><a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts">IRS: tax brackets and standard deduction for 2027</a></li>
+<li data-note="from IRS Revenue Procedure 2026-35"><a href="https://www.rubricfinancial.com/insights/2027-tax-inflation-adjustments">Rubric Financial: head of household brackets and capital gains thresholds</a>, from IRS Revenue Procedure 2026-35</li>
+<li><a href="https://www.irs.gov/pub/irs-drop/rp-26-24.pdf">IRS Revenue Procedure 2026-24: HSA limits</a></li>
+<li><a href="https://www.irs.gov/credits-deductions/savers-match">IRS: Saver's Match</a></li>
+<li><a href="https://www.federalregister.gov/d/2026-21796">Social Security Administration: 2027 wage base and benefit formula</a></li>
+<li><a href="https://www.bls.gov/news.release/wkyeng.htm">Bureau of Labor Statistics: earnings by age, third quarter 2026</a></li>
+</ul>
+<p>See all of the <a href="numbers.html">2027 numbers and sources</a>.</p></div>
 </main>
 <footer><div class="wrap">
 <p><strong>This site doesn't collect or store your data.</strong> No accounts, cookies, trackers or ads. <a href="about.html">How that works</a></p>
