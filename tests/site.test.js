@@ -33,3 +33,8 @@ test('no leftover template tags', () => { for (const f of files) assert.ok(!/\{\
 test('regression: no control inside a form is named "reset", which would mask form.reset()', () => {
   for (const f of files) assert.ok(!/(id|name)="(reset|submit)"/.test(page[f]), f);
 });
+test('the Social Security assumption is stated, and the calculator starts from it', () => {
+  for (const f of ['index.html', 'retire-early.html', 'about.html']) assert.ok(/70%/.test(page[f]) && /68/.test(page[f]), f);
+  const F = JSON.parse(fs.readFileSync('src/figures.json', 'utf8'));
+  assert.ok(page['target.html'].includes(`name="ssPct" value="${F.ssPlanPct}"`) && page['target.html'].includes(`name="ssAge" value="${F.ssPlanAge}"`));
+});

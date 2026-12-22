@@ -5,6 +5,7 @@
   "ira": 7500, "iraPrev": 7500, "iraCatchUp": 1100,
   "hsaSelf": 4500, "hsaFamily": 9000, "hsaSelfPrev": 4400, "hsaFamilyPrev": 8750,
   "ssWageBase": 192300, "ssRate": 0.062, "medicareRate": 0.0145,
+  "ssBend": [1340, 8077], "ssFullAgeNow": 67, "ssPlanPct": 70, "ssPlanAge": 68,
   "studentLoanInterestMax": 2500,
   "cardApr": 22.36,
   "status": {

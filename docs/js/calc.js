@@ -87,10 +87,35 @@ export function growth({ balance = 0, monthly, raisePct = 0, returnPct, feePct =
   return rows;
 }
 
+/**
+ * Yearly Social Security at full retirement age, in today's dollars, from the 2027 formula.
+ * Treats today's pay as a career average, so it ignores raises. Years short of 35 count as zero.
+ */
+export function socialSecurity(pay, yearsWorked) {
+  if (yearsWorked < 10) return 0;
+  const aime = Math.min(pay, F.ssWageBase) * Math.min(yearsWorked, 35) / 35 / 12;
+  const [a, b] = F.ssBend;
+  return 12 * (0.9 * Math.min(aime, a) + 0.32 * Math.max(0, Math.min(aime, b) - a) + 0.15 * Math.max(0, aime - b));
+}
+
+/**
+ * Savings needed to stop at a given age. Social Security covers part of spending once it starts.
+ * Until then savings stand in for it, dollar for dollar, with no growth assumed on that money.
+ */
+export function needAt(age, i) {
+  const full = socialSecurity(i.pay, age - i.workStart);
+  const benefit = full * i.ssPct / 100;
+  const used = Math.min(benefit, i.spending);
+  const gap = Math.max(0, i.ssAge - age);
+  // With a very long wait, the stand-in would cost more than doing without the benefit, so cap it.
+  const target = Math.min((i.spending - used) / (i.withdrawalPct / 100) + used * gap, i.spending / (i.withdrawalPct / 100));
+  return { target, benefit, full, used, gap, bridge: used * gap };
+}
+
 /** How much to have, whether you are on track, and what it would take. All in today's dollars. */
 export function retireTarget(i) {
   const years = Math.max(0, i.retireAge - i.age);
-  const target = i.spending / (i.withdrawalPct / 100);
+  const need = needAt(i.retireAge, i), target = need.target;
   const raisePct = ((1 + i.inflationPct / 100) * (1 + i.realRaisePct / 100) - 1) * 100;
   const run = (monthly, n) => growth({ balance: i.balance, monthly, raisePct, returnPct: i.returnPct, inflationPct: i.inflationPct, years: n });
   const all = run(i.monthly, Math.max(years, 75 - i.age));
@@ -100,12 +125,13 @@ export function retireTarget(i) {
   const base = run(0, years)[years].real;
   const perDollar = run(1, years)[years].real - base;
   const needed = years === 0 ? null : Math.max(0, (target - base) / perDollar);
-  const hit = all.find((r) => r.real >= target);
+  const hit = all.find((r) => r.real >= needAt(i.age + r.year, i).target);
   return {
-    years, target, projected, needed, rows,
+    years, target, projected, needed, rows, need,
+    needs: rows.map((r) => needAt(i.age + r.year, i).target),
+    noSs: i.spending / (i.withdrawalPct / 100),
     pct: target > 0 ? projected / target * 100 : 100,
     hitAge: hit ? i.age + hit.year : null,
-    supports: projected * i.withdrawalPct / 100,
     bridgeYears: Math.max(0, 59.5 - i.retireAge),
     bridge: Math.max(0, 59.5 - i.retireAge) * i.spending,
   };
