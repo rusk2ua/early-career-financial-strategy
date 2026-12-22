@@ -78,6 +78,7 @@ export function render(file) {
     .replace(/\{\{\$([\w.]+)\}\}/g, (_, k) => { const v = k.split('.').reduce((o, p) => o?.[p], F); if (typeof v !== 'number') throw new Error(`${file}: no figure "${k}"`); return usd(v); });
   const here = m.nav || file;
   return `<!DOCTYPE html>
+<!-- Generated from src/pages/${file}. Edit that file instead, or your change will be overwritten. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
