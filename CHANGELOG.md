@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.22.1
+
+- Retirement targets now count Social Security, at 70% of what today's formula would pay, with full benefits starting at 68 instead of 67. They left it out before.
+- The example target for stopping at 57 on $45,000 a year drops from about $1,286,000 to $951,000. Saving 20% of pay from age 25 now reaches it.
+- The retire-early calculator shows the Social Security it counts and lets you change both assumptions, or set them to leave it out.
+- The site explains the assumption on the home, Retire early and About pages.
+
 ## 2026.12.22
 
 The guide is now a website with interactive calculators, written for anyone in their 20s instead of one $80,000 earner.

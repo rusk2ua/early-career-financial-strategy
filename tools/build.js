@@ -14,12 +14,14 @@ const near = (n, to) => usd(Math.round(n / to) * to);
 
 const pay = (salary, k401Pct, more = {}) => C.paycheck({ status: 'single', salary, k401Pct, k401Type: 'pretax', matchRatePct: 50, matchUpToPct: 6, premiumMonthly: 130, hsaMonthly: 0, statePct: 4, rothIraMonthly: 0, rentMonthly: 0, debtMonthly: 0, livingMonthly: 0, ...more });
 const grow = (o) => C.growth({ monthly: 300, raisePct: 3, returnPct: 8, feePct: 0.05, inflationPct: 3, years: 35, ...o }).at(-1);
-const aim = (o) => C.retireTarget({ age: 25, retireAge: 57, spending: 45000, withdrawalPct: 3.5, balance: 0, returnPct: 8, inflationPct: 3, realRaisePct: 1, ...o });
+const aim = (o) => C.retireTarget({ age: 25, retireAge: 57, spending: 45000, withdrawalPct: 3.5, balance: 0, returnPct: 8, inflationPct: 3, realRaisePct: 1, pay: 61000, workStart: 25, ssPct: F.ssPlanPct, ssAge: F.ssPlanAge, ...o });
 const [p6, p10, p80] = [pay(61000, 6), pay(61000, 10), pay(80000, 15)];
 const card = C.debtVsInvest({ balance: 6000, aprPct: F.cardApr, minimum: 180, extra: 150, returnPct: 8, years: 5 });
 const cardMin = C.debtVsInvest({ balance: 6000, aprPct: F.cardApr, minimum: 180, extra: 0, returnPct: 8, years: 10 });
 const yrs = (m) => `${Math.floor(m / 12)} years${m % 12 ? ` and ${m % 12} months` : ''}`;
 const S = F.status.single;
+
+const plan = aim({ monthly: 0 });
 
 export const ex = {
   match61: usd(p6.match), take61: near(p6.takeHome / 12, 10), take61at10: near(p10.takeHome / 12, 10), cost61: near((p6.takeHome - p10.takeHome) / 12, 5),
@@ -27,12 +29,15 @@ export const ex = {
   take80: near(p80.takeHome / 12, 10), top22at80: usd(80000 - S.std - S.brackets[2][0]), line22: usd(S.std + S.brackets[2][0]),
   start25: near(grow({}).real, 1000), start30: near(grow({ delayYears: 5 }).real, 1000), start35: near(grow({ delayYears: 10 }).real, 1000), start25nominal: near(grow({}).balance, 1000),
   feeCost: near(grow({}).real - grow({ feePct: 1.05 }).real, 1000), lowReturn: near(grow({ returnPct: 6 }).real, 1000),
-  target45: near(45000 / 0.035, 1000), cardMonths: card.a.payoff, cardInterest: near(card.a.interest, 10), cardMinTime: yrs(cardMin.a.payoff), cardMinInterest: near(cardMin.a.interest, 10),
+  target57: near(plan.target, 1000), noSs57: near(plan.noSs, 1000), needNoSs: near(aim({ monthly: 0, ssPct: 0 }).needed, 10),
+  ssFull: near(plan.need.full, 100), ssCut: near(plan.need.benefit, 100), ssRest: near(45000 - plan.need.benefit, 100), ssForever: near((45000 - plan.need.benefit) / 0.035, 1000), ssBridge: near(plan.need.bridge, 1000), cardMonths: card.a.payoff, cardInterest: near(card.a.interest, 10), cardMinTime: yrs(cardMin.a.payoff), cardMinInterest: near(cardMin.a.interest, 10),
   cardRate: F.cardApr + '%', line24: usd(S.std + S.brackets[3][0]),
   megaRoom: near(F.k415 - F.k401, 1), rateRows: [10, 15, 20, 25, 30, 35].map((p) => {
     const r = aim({ monthly: 61000 * p / 1200 });
-    return `<tr><th scope="row">${p}%</th><td class="n">${near(61000 * p / 1200, 5)}</td><td class="n">${r.hitAge}</td><td class="n">${near(r.projected, 1000)}</td></tr>`;
+    return `<tr><th scope="row">${p}%</th><td class="n">${near(61000 * p / 1200, 5)}</td><td class="n">${r.hitAge}</td><td class="n">${aim({ monthly: 61000 * p / 1200, ssPct: 0 }).hitAge}</td></tr>`;
   }).join('\n'),
+  low20: aim({ monthly: 61000 * 0.2 / 12, returnPct: 6 }).hitAge, age15: aim({ monthly: 61000 * 0.15 / 12 }).hitAge, age20: aim({ monthly: 61000 * 0.2 / 12 }).hitAge, age25: aim({ monthly: 61000 * 0.25 / 12 }).hitAge,
+  need57pct: Math.round(plan.needed * 1200 / 61000),
   need57: near(aim({ monthly: 500 }).needed, 10),
   bracketRows: S.brackets.map(([lo, r], i) => `<tr><th scope="row">${Math.round(r * 100)}%</th>` + ['single', 'hoh', 'joint'].map((k) => `<td class="n">${i ? 'Over ' + usd(F.status[k].brackets[i][0]) : 'From $0'}</td>`).join('') + '</tr>').join('\n'),
 };

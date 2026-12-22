@@ -11,11 +11,17 @@
 {{field balance|Saved for retirement so far|5000|0|50000000|any|$||}}
 {{field monthly|You save each month|760|0|100000|any|$||Count your employer's match too.}}
 </fieldset>
-<fieldset><legend>Assumptions</legend>
+<fieldset><legend>Social Security</legend>
+{{field pay|Your yearly pay|61000|0|1000000|any|$||}}
+{{field workStart|Age you started full-time work|25|14|60|1|||}}
+{{field ssPct|Share of today's benefit you'll get|70|0|100|any||%|We assume a 30% cut. Enter 0 to leave it out.}}
+{{field ssAge|Full benefits start at|68|62|75|1|||It's 67 now. We assume it goes up a year.}}
+</fieldset>
+<fieldset><legend>Other assumptions</legend>
 {{field returnPct|Yearly return|8|0|15|any||%|}}
 {{field inflationPct|Inflation|3|0|10|any||%|}}
 {{field realRaisePct|Your savings grow faster than inflation by|1|0|10|any||%|}}
 {{field withdrawalPct|Share you spend each year in retirement|3.5|2|6|any||%|3.5% suits a retirement of about 40 years.}}
 </fieldset>
 {{calc-end}}
-<div class="read"><h2>How it works</h2><p>Your target is yearly spending divided by the share you'd spend each year. It leaves out Social Security, so there's some cushion. Returns are assumed to be steady, which real ones never are.</p></div>
+<div class="read"><h2>How it works</h2><p>Your savings have two jobs. They cover the spending Social Security won't, for as long as you live. They also stand in for Social Security from the day you stop until the checks begin. Your benefit uses the 2027 formula and today's pay, with zeros for any years short of 35, and then takes off the cut you choose. It ignores future raises and assumes you claim at full retirement age. If you entered an earlier start age, the calculator doesn't apply the reduction for claiming early. Returns are assumed to be steady, which real ones never are.</p></div>

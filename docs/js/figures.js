@@ -16,6 +16,13 @@ export const FIGURES = {
   "ssWageBase": 192300,
   "ssRate": 0.062,
   "medicareRate": 0.0145,
+  "ssBend": [
+    1340,
+    8077
+  ],
+  "ssFullAgeNow": 67,
+  "ssPlanPct": 70,
+  "ssPlanAge": 68,
   "studentLoanInterestMax": 2500,
   "cardApr": 22.36,
   "status": {

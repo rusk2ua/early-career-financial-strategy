@@ -29,12 +29,13 @@
 <p class="read">Student loans fit in according to their interest rate. Under about 5%, pay the minimum and keep going. Over about 8%, treat them like card debt. <a href="debt.html#loans">More on student loans</a></p>
 
 <h2>How much do you need to save?</h2>
-<p class="read">Here's the honest version. Saving 15% is good advice for retiring in your mid-60s. Stopping in your late 50s takes closer to 25%, counting your employer's money.</p>
+<p class="read">If you start at 25, saving 15% of your pay could get you to {{ex.age15}}. Saving 20% could get you to {{ex.age20}}. Both count your employer's money. Starting later takes more.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Savings rate and retirement age"><table>
-<caption>Starting from zero at 25 on $61,000, about the median for full-time workers aged 25 to 34. The goal is $45,000 a year to spend, which takes {{ex.target45}}.</caption>
-<thead><tr><th scope="col">Share of pay saved, with match</th><th scope="col" class="n">Per month to start</th><th scope="col" class="n">Age you reach the goal</th><th scope="col" class="n">Saved by 57</th></tr></thead>
+<caption>Starting from zero at 25 on $61,000, about the median for full-time workers aged 25 to 34. The goal is $45,000 a year to spend, from savings plus reduced Social Security.</caption>
+<thead><tr><th scope="col">Share of pay saved, with match</th><th scope="col" class="n">Per month to start</th><th scope="col" class="n">Age you could stop</th><th scope="col" class="n">Without Social Security</th></tr></thead>
 <tbody>{{ex.rateRows}}</tbody></table></div>
-<p class="read">All in today's money. It assumes 8% yearly returns, 3% inflation, pay that grows 1% faster than inflation, and no Social Security. Can't do 25% now? Start where you can and add part of each raise. <a href="target.html">Run your own version</a></p>
+<div class="note read"><p><strong>We plan on less Social Security than today's rules promise.</strong> We assume you'll get 70% of what today's formula pays, and that full benefits start at 68 instead of 67. That's a cautious planning guess. Neither change is law. <a href="retire-early.html#social-security">Why we chose those numbers</a></p></div>
+<p class="read">The table also assumes 8% yearly returns, 3% inflation and pay that grows 1% faster than inflation. Returns matter a lot: at 6%, saving 20% gets you to {{ex.low20}} instead of {{ex.age20}}. Can't do 20% now? Start where you can and add part of each raise. <a href="target.html">Run your own version</a></p>
 
 <h2>Why starting now matters so much</h2>
 <p class="read">Say you invest $300 a month and raise it 3% a year to keep up with inflation. Start at 25 and you'd have about {{ex.start25}} at 60, in today's money. Start at 30 and it's {{ex.start30}}. Start at 35 and it's {{ex.start35}}, a little over half.</p>

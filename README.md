@@ -4,7 +4,7 @@ A plain-English guide for people in their 20s who want the option to retire betw
 
 **Site:** https://rusk2ua.github.io/early-career-financial-strategy/
 
-Version: 2026.12.22
+Version: 2026.12.22.1
 
 ## What's here
 
@@ -28,6 +28,10 @@ You need Node 20 or later. There's nothing to install.
 Don't edit `docs/*.html` or `docs/js/figures.js` by hand, because the build overwrites them. Styles are in `docs/css/`, calculator code is in `docs/js/`, and all of the math is in `docs/js/calc.js`.
 
 To preview locally, run `python3 -m http.server -d docs` and open http://localhost:8000. Opening the files directly won't run the calculators.
+
+### Planning assumptions
+
+Retirement targets assume Social Security pays 70% of today's formula and that full benefits start at 68, a year later than now. These are cautious guesses, not current law. Change the site's examples with `ssPlanPct` and `ssPlanAge` in `src/figures.json`. The calculator's starting values are in `src/pages/target.html`, and the explanation is in `src/pages/retire-early.html`.
 
 ### Each fall
 

@@ -4,13 +4,28 @@
 <p class="lede">You need two things: enough money, and enough of it in places you can reach before 59½.</p>
 
 <h2>Find your number</h2>
-<p>Take what you'd want to spend in a year, in today's money, and divide by 3.5%. For $45,000 a year, that's {{ex.target45}}.</p>
+<p>Your savings have two jobs: covering what Social Security won't, and carrying you until it starts. Say you want to stop at 57 and spend $45,000 a year in today's money, and you've earned about $61,000 a year since 25.</p>
+</div>
+<div class="scroll read stack" tabindex="0" role="region" aria-label="How much you need to stop at 57"><table>
+<thead><tr><th scope="col">Step</th><th scope="col">How it works</th><th scope="col" class="n">Amount</th></tr></thead>
+<tbody>
+<tr><th scope="row">Spending Social Security won't cover</th><td>$45,000 minus about {{ex.ssCut}} is {{ex.ssRest}} a year. Divide by 3.5%.</td><td class="n">{{ex.ssForever}}</td></tr>
+<tr><th scope="row">Stand-in until 68</th><td>About {{ex.ssCut}} a year for the 11 years before Social Security starts.</td><td class="n">{{ex.ssBridge}}</td></tr>
+<tr class="total"><th scope="row">What you need at 57</th><td>In today's money</td><td class="n">{{ex.target57}}</td></tr>
+</tbody></table></div>
+<div class="read">
+<p>From zero at 25, that takes about {{ex.need57}} a month, or {{ex.need57pct}}% of pay. It counts your employer's money and rises with your pay. <a href="target.html">Work out yours</a></p>
 <p>You may have heard of the 4% rule. It came from studies of 30-year retirements. Stop at 57 and your money may need to last 40 years, so this site uses 3.5%. Include taxes in your spending, and include health insurance too, because you'd be buying your own until Medicare starts at 65.</p>
-<p>From zero at 25, reaching {{ex.target45}} by 57 takes about {{ex.need57}} a month, counting your employer's money and rising with your pay. <a href="target.html">Work out yours</a></p>
 
-<h2>What about Social Security?</h2>
-<p>These numbers leave it out, so treat it as a cushion. It probably won't vanish. The 2026 Trustees Report projects that if Congress does nothing, there would be enough coming in to pay about 83% of benefits once the reserves run out in 2034, and less over time.</p>
-<p>Retiring early shrinks your benefit as well. It's based on your 35 highest-earning years, and any missing years count as zero.</p>
+<h2 id="social-security">What we assume about Social Security</h2>
+<p>Leaving it out would be too gloomy. Counting on all of it would be too rosy. So every target on this site uses two planning numbers:</p>
+<ul>
+<li><strong>You get 70% of what today's formula would pay.</strong> In the example above, that's about {{ex.ssCut}} a year instead of {{ex.ssFull}}.</li>
+<li><strong>Full benefits start at 68.</strong> Under today's rules it's 67 for anyone born in 1960 or later.</li>
+</ul>
+<p>Neither one is law or a forecast. They're cautious guesses that Congress will act, and that people your age will share some of the cost. For comparison, the 2026 Trustees Report projects that if Congress does nothing, there would be enough to pay about 83% of benefits once the combined reserves run out in 2034, falling to about 65% by 2100.</p>
+<p>Retiring early also shrinks your benefit. It's based on your 35 highest-earning years, and missing years count as zero. Stop at 57 after starting at 25, and you'd have three zeros. We've already counted that.</p>
+<p>Want to be more careful? Leave Social Security out completely and the target rises from {{ex.target57}} to {{ex.noSs57}}, or about {{ex.needNoSs}} a month. You can change both assumptions in <a href="target.html">the calculator</a>, and see your own earnings record at <a href="https://www.ssa.gov/myaccount/">ssa.gov/myaccount</a>.</p>
 
 <h2 id="bridge">Getting to your money before 59½</h2>
 <p>Take money from a 401(k) or IRA too early and you'll usually pay a 10% penalty on top of tax. If you stop at 55, you have four and a half years to cover. Here's what works:</p>
@@ -31,7 +46,7 @@
 <h3>Your 20s</h3>
 <p>Clear expensive debt, get the match, and start a Roth IRA. Work from whatever you can manage toward 15% to 20% of your pay. Raising your income matters as much as cutting back.</p>
 <h3>Your 30s</h3>
-<p>Push toward 25%, counting the match. Start the brokerage account. This is when homes and kids arrive, so protect the savings rate you already have.</p>
+<p>Push toward 20% to 25%, counting the match. Start the brokerage account. This is when homes and kids arrive, so protect the savings rate you already have.</p>
 <h3>Your 40s and 50s</h3>
 <p>Fill your 401(k). From the year you turn 50, you can add more ({{$k401CatchUp50}} extra in 2027). In your last five years, build the money you'll live on until 59½, and see a fee-only planner to check the plan.</p>
 
