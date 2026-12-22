@@ -4,7 +4,7 @@ A plain-English guide for people in their 20s who want the option to retire betw
 
 **Site:** https://rusk2ua.github.io/early-career-financial-strategy/
 
-Version: 2026.12.22.3
+Version: 2026.12.22.4
 
 ## What's here
 
