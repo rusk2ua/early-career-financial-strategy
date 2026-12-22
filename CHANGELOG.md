@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.22.2
+
+- Every calculator can now save a formatted PDF with the result, inputs, chart, full table and method, plus clickable links to the official figures. Reset offers to save a PDF or CSV first.
+- Each calculator page lists its sources. They come from the same list as the 2027 numbers page.
+- The Social Security source now uses its permanent Federal Register address.
+- Published Rus's wording edits to the Investing, Work and pay, and Retire early pages, with corrections on when company stock is taxed and the years behind the 4% rule.
+
 ## 2026.12.22.1
 
 - Retirement targets now count Social Security, at 70% of what today's formula would pay, with full benefits starting at 68 instead of 67. They left it out before.

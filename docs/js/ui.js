@@ -30,6 +30,7 @@ export function table({ caption, head, rows, totals = [] }) {
     tb.append(line);
   });
   box.append(t);
+  box.spec = { caption, head, rows, totals };
   return box;
 }
 
@@ -78,11 +79,14 @@ export function lineChart({ series, x, xTitle, fmt, label }) {
   const leave = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
   s.addEventListener('pointermove', move); s.addEventListener('pointerdown', move); s.addEventListener('pointerleave', leave);
   box.append(s, tip);
+  box.spec = { series, x, xTitle, short, y0, y1, step };
   return box;
 }
 
-export function download(name, rows) {
-  const url = URL.createObjectURL(new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+export const download = (name, rows) => saveFile(name, new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+
+function saveFile(name, blob) {
+  const url = URL.createObjectURL(blob);
   const a = el('a'); a.href = url; a.download = name;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -94,8 +98,8 @@ export function download(name, rows) {
  */
 export function calculator({ file, compute }) {
   const form = $('form'), out = $('#out'), dlg = $('dialog');
-  const btnCsv = $('#download'), fields = [...form.elements].filter((e) => e.name);
-  let csv = null;
+  const btnCsv = $('#download'), btnPdf = $('#download-pdf'), status = $('#save-status'), fields = [...form.elements].filter((e) => e.name);
+  let csv = null, last = null;
 
   const read = () => {
     const v = {}; let ok = true;
@@ -111,7 +115,7 @@ export function calculator({ file, compute }) {
     return ok ? v : null;
   };
   const fail = (message) => {
-    csv = null; btnCsv.disabled = true;
+    csv = last = null; btnCsv.disabled = btnPdf.disabled = true;
     $('#answer').textContent = message; $('#detail').textContent = '';
     $('#warn').replaceChildren(); out.replaceChildren();
   };
@@ -127,17 +131,46 @@ export function calculator({ file, compute }) {
     $('#answer').textContent = r.answer; $('#detail').textContent = r.detail;
     $('#warn').replaceChildren(...(r.warnings || []).map((w) => el('p', '', w)));
     out.replaceChildren(...r.nodes);
-    btnCsv.disabled = false;
+    btnCsv.disabled = btnPdf.disabled = false; last = r;
     csv = [['Your inputs', ''], ...fields.map((f) => [form.querySelector(`label[for="${f.id}"]`).textContent, f.tagName === 'SELECT' ? f.selectedOptions[0].text : +f.value]), [], ...r.csv];
   };
   const save = () => { if (csv) download(file, csv); };
-  const clear = () => { form.reset(); run(); };
+  const shown = (f) => {
+    if (f.tagName === 'SELECT') return f.selectedOptions[0].text;
+    const units = [...f.parentElement.querySelectorAll('span')].map((s) => s.textContent), n = (+f.value).toLocaleString('en-US');
+    if (units[0] === '$') return '$' + n;
+    return units[0] ? n + (units[0].startsWith('%') ? '' : ' ') + units[0] : f.value;
+  };
+  // Returns true if the PDF was saved, so Reset never clears numbers after a failed save.
+  const savePdf = async () => {
+    if (!last) return false;
+    const r = last;
+    const report = {
+      title: $('h1').textContent, page: location.pathname.split('/').pop() || '', answer: r.answer, detail: r.detail, warnings: r.warnings || [],
+      inputs: fields.map((f) => [form.querySelector(`label[for="${f.id}"]`).textContent, shown(f)]),
+      specs: r.nodes.map((n) => n.spec), method: $('#method').textContent,
+      sources: [...document.querySelectorAll('#sources li')].map((li) => { const a = $('a', li); return { label: a.textContent, url: a.href, note: li.dataset.note }; }),
+    };
+    status.textContent = 'Making your PDF…'; btnPdf.disabled = true;
+    try {
+      const { buildPdf } = await import('./pdf.js');
+      saveFile(file.replace('.csv', '.pdf'), await buildPdf(report));
+      status.textContent = 'PDF downloaded.';
+      return true;
+    } catch {
+      status.textContent = "The PDF couldn't be made. Check your connection and try again, or download the CSV.";
+      return false;
+    } finally { btnPdf.disabled = !last; }
+  };
+  const clear = () => { form.reset(); status.textContent = ''; run(); };
 
   form.addEventListener('input', run);
   form.addEventListener('submit', (e) => e.preventDefault());
   btnCsv.addEventListener('click', save);
+  btnPdf.addEventListener('click', savePdf);
   $('#reset-open').addEventListener('click', () => (csv ? dlg.showModal() : clear()));
   $('#reset-save').addEventListener('click', () => { save(); dlg.close(); clear(); });
+  $('#reset-save-pdf').addEventListener('click', async () => { dlg.close(); if (await savePdf()) clear(); });
   $('#reset-only').addEventListener('click', () => { dlg.close(); clear(); });
   $('#reset-cancel').addEventListener('click', () => dlg.close());
   let w = innerWidth;

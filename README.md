@@ -4,13 +4,13 @@ A plain-English guide for people in their 20s who want the option to retire betw
 
 **Site:** https://rusk2ua.github.io/early-career-financial-strategy/
 
-Version: 2026.12.22.1
+Version: 2026.12.22.2
 
 ## What's here
 
 - **Guides:** debt and savings, accounts, investing, work and pay, retiring early, and the 2027 numbers with sources
 - **Calculators:** paycheck and budget, growth and the cost of waiting, pay off debt or invest, and retire-early target
-- **Privacy:** the site doesn't collect or store data. Calculators run in the browser, results download as CSV, and every calculator has a Reset button
+- **Privacy:** the site doesn't collect or store data. Calculators run in the browser, results download as a PDF or CSV, and every calculator has a Reset button
 
 ## Turn on the site
 
@@ -25,6 +25,8 @@ You need Node 20 or later. There's nothing to install.
 3. Run `npm test`.
 4. Commit both `src/` and `docs/`.
 
+Editing `src/` alone doesn't change the live site. The `docs/` files are what GitHub Pages serves, so step 2 matters.
+
 Don't edit `docs/*.html` or `docs/js/figures.js` by hand, because the build overwrites them. Styles are in `docs/css/`, calculator code is in `docs/js/`, and all of the math is in `docs/js/calc.js`.
 
 To preview locally, run `python3 -m http.server -d docs` and open http://localhost:8000. Opening the files directly won't run the calculators.
@@ -35,7 +37,7 @@ Retirement targets assume Social Security pays 70% of today's formula and that f
 
 ### Each fall
 
-The IRS usually publishes new limits in October and November. Update `src/figures.json`, then search `src/pages/` for the old year. A few figures are typed into the text: savings rates, median pay, the 2026 column on the numbers page, student loan rules and fund fees.
+The IRS usually publishes new limits in October and November. Update `src/figures.json` and the links in `src/sources.json`, then search `src/pages/` for the old year. A few figures are typed into the text: savings rates, median pay, the 2026 column on the numbers page, student loan rules and fund fees.
 
 ## What has and hasn't been tested
 
@@ -43,8 +45,12 @@ Tested: the tax, growth, target and debt math, internal links, that no page load
 
 Not tested: Safari and Firefox, screen readers, and state tax, which is a single rate the reader enters.
 
+## PDF export
+
+`docs/js/pdf.js` builds the PDFs in the browser with a copy of [jsPDF](https://github.com/parallax/jsPDF) 4.2.1 kept in `docs/js/vendor/`. It loads only when someone asks for a PDF. The links in each PDF come from `src/sources.json`, which also fills the list on the 2027 numbers page. If the fonts ever change, run `python3 tools/fonts.py`.
+
 ## License
 
-MIT. See [LICENSE](LICENSE). The Bricolage Grotesque and Instrument Sans fonts are under the SIL Open Font License, in `docs/fonts/LICENSE.txt`.
+MIT. See [LICENSE](LICENSE). The Bricolage Grotesque and Instrument Sans fonts are under the SIL Open Font License, in `docs/fonts/LICENSE.txt`. jsPDF is MIT licensed, in `docs/js/vendor/jspdf-LICENSE.txt`.
 
 This is general education, not personal financial advice.

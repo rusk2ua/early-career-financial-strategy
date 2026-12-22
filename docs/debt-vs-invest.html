@@ -35,13 +35,21 @@
 <section aria-label="Your result">
 <p class="answer" id="answer" aria-live="polite">This calculator needs JavaScript turned on.</p><p id="detail"></p>
 <div id="warn"></div>
-<div class="row"><button type="button" class="go" id="download" disabled>Download as CSV</button></div>
+<div class="row"><button type="button" class="go" id="download-pdf" disabled>Download as PDF</button><button type="button" id="download" disabled>Download as CSV</button></div>
+<p class="private" id="save-status" role="status"></p>
 <div id="out"></div>
 </section></div>
 <dialog aria-labelledby="dlg-t"><h2 id="dlg-t">Save your results first?</h2>
 <p>Resetting clears your numbers and brings back the example. This site keeps no copy.</p>
-<div class="row"><button type="button" class="go" id="reset-save">Download, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>
-<div class="read"><h2>How it works</h2><p>Both plans spend the same amount every month. Once the debt is gone, the whole payment goes into investments. It treats the required payment as fixed and leaves out taxes. If your employer matches 401(k) money, get that first, because a match changes the answer.</p></div>
+<div class="row"><button type="button" class="go" id="reset-save-pdf">Save PDF, then reset</button><button type="button" id="reset-save">Save CSV, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>
+<div class="read"><h2>How it works</h2><p id="method">Both plans spend the same amount every month. Once the debt is gone, the whole payment goes into investments. It treats the required payment as fixed and leaves out taxes. If your employer matches 401(k) money, get that first, because a match changes the answer.</p>
+<h2>Official figures and further reading</h2>
+<ul id="sources">
+<li><a href="https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500">IRS: 401(k) and IRA limits for 2027</a></li>
+<li><a href="https://www.federalreserve.gov/releases/g19/current/">Federal Reserve: credit card interest rates</a></li>
+<li><a href="https://edfinancial.studentaid.gov/RAP">Federal Student Aid: Repayment Assistance Plan</a></li>
+</ul>
+<p>See all of the <a href="numbers.html">2027 numbers and sources</a>.</p></div>
 </main>
 <footer><div class="wrap">
 <p><strong>This site doesn't collect or store your data.</strong> No accounts, cookies, trackers or ads. <a href="about.html">How that works</a></p>
