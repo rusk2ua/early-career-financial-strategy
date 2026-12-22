@@ -40,7 +40,9 @@ test('the Social Security assumption is stated, and the calculator starts from i
 });
 test('each calculator lists its sources for the PDF, and all of them are on the 2027 page', () => {
   for (const f of files.filter((n) => page[n].includes('<form'))) {
-    const list = page[f].match(/<ul id="sources">([\s\S]*?)<\/ul>/)[1], urls = [...list.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
+    const found = page[f].match(/<ul id="sources">([\s\S]*?)<\/ul>/);
+    assert.ok(found, `${f}: no source list`);
+    const urls = [...found[1].matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
     assert.ok(urls.length >= 2 && page[f].includes('id="method"'), f);
     for (const u of urls) assert.ok(page['numbers.html'].includes(`href="${u}"`), `${f}: ${u}`);
   }

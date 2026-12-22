@@ -17,4 +17,5 @@ for name, file, weight in [("heading", "bricolage", 700), ("body", "instrument",
     s = subset.Subsetter(o); s.populate(unicodes=CHARS); s.subset(f)
     b = io.BytesIO(); f.save(b)
     out += f"export const {name} = '{base64.b64encode(b.getvalue()).decode()}';\n"
-open("docs/js/vendor/pdf-fonts.js", "w").write(out)
+with open("docs/js/vendor/pdf-fonts.js", "w") as f:
+    f.write(out)
