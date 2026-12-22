@@ -11,6 +11,7 @@ permissions:
   contents: write
   pages: write
 
+# Runs wait their turn. Canceling one midway could commit the pages without publishing them.
 concurrency:
   group: publish
 
@@ -27,7 +28,7 @@ jobs:
         run: ./tools/publish.sh
       # GitHub doesn't republish a site after a workflow's own commit, so ask it to.
       - name: Update the live site
-        if: steps.build.outputs.published == 'true'
+        if: steps.build.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -63,7 +63,7 @@ const calcEnd = `<div class="row"><button type="button" id="reset-open">Reset</b
 <p>Resetting clears your numbers and brings back the example. This site keeps no copy.</p>
 <div class="row"><button type="button" class="go" id="reset-save-pdf">Save PDF, then reset</button><button type="button" id="reset-save">Save CSV, then reset</button><button type="button" id="reset-only">Reset without saving</button><button type="button" id="reset-cancel">Keep my numbers</button></div></dialog>`;
 
-const esc = (s) => s.replace(/&/g, '&amp;');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const sources = (calc) => `<ul${calc ? ' id="sources"' : ''}>\n` + SOURCES.filter((s) => !calc || s.calcs.includes(calc)).map((s) => `<li${s.note ? ` data-note="${s.note}"` : ''}><a href="${s.url}">${esc(s.label)}</a>${s.note ? `, ${s.note}` : ''}</li>`).join('\n') + '\n</ul>';
 
 export function render(file) {
@@ -85,8 +85,8 @@ export function render(file) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<title>${m.title} | Early Career Financial Strategy</title>
-<meta name="description" content="${m.description}">
+<title>${esc(m.title)} | Early Career Financial Strategy</title>
+<meta name="description" content="${esc(m.description)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23d6336c' d='M0 3h4v10H0z'/%3E%3Cpath fill='%232f5fe0' d='M5 3h5v10H5z'/%3E%3Cpath fill='%230b8f7a' d='M11 3h5v10h-5z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/site.css">
 ${m.script ? `<script type="module" src="js/${m.script}"></script>\n` : ''}</head>
