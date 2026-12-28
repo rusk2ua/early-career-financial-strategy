@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploy the site to AWS (S3 + CloudFront, us-east-2).
 #
-#   deploy/deploy.sh site              payfutureyou.com and www, from origin/main
+#   deploy/deploy.sh site [ref]        payfutureyou.com and www, from origin/main unless you name a ref
 #   deploy/deploy.sh preview [ref]     preview.payfutureyou.com, behind a password
 #
 # It publishes the docs/ folder of a pushed commit, never the files in your working folder.
@@ -29,7 +29,7 @@ say()  { printf '\n==> %s\n' "$*"; }
 fail() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
 case "${1:-}" in
-  site)    STACK=payfutureyou;         DOMAIN=$ZONE_NAME;         ALT=www.$ZONE_NAME; REF=origin/main ;;
+  site)    STACK=payfutureyou;         DOMAIN=$ZONE_NAME;         ALT=www.$ZONE_NAME; REF="${2:-origin/main}" ;;
   preview) STACK=payfutureyou-preview; DOMAIN=preview.$ZONE_NAME; ALT="";             REF="${2:-${PREVIEW_REF:-}}" ;;
   *) fail "Say which one: deploy/deploy.sh site | preview [ref]" ;;
 esac
