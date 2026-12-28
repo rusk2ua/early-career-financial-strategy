@@ -1,0 +1,356 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Static site on a private S3 bucket behind CloudFront, with DNS and a budget alert, plus anonymous
+  usage totals (one small Lambda, one table) and an invitation-only sign-in for the stats page. Used twice: the public site, and a preview that asks for a password. Deploy with deploy.sh.
+
+Parameters:
+  DomainName:
+    Type: String
+  AlternateDomainName:
+    Type: String
+    Default: ''
+    Description: Optional second host name that redirects to DomainName (www).
+  CertificateArn:
+    Type: String
+    Description: ACM certificate in us-east-1 covering the host names (certificate.yaml).
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+  PasswordHash:
+    Type: String
+    Default: ''
+    NoEcho: true
+    AllowedPattern: '^([0-9a-f]{64})?$'
+    Description: SHA-256 of the full Authorization header value. Blank = public site.
+  AlertEmail:
+    Type: String
+    Default: ''
+    Description: Address for the budget alert. Blank = no budget.
+  AppTag:
+    Type: String
+    Default: payfutureyou
+  AppBudgetUsd:
+    Type: Number
+    Default: 5
+    MinValue: 1
+
+Conditions:
+  HasAlternateDomain: !Not [!Equals [!Ref AlternateDomainName, '']]
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, '']]
+  IsPrivate: !Not [!Equals [!Ref PasswordHash, '']]
+
+Resources:
+  WebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      Tags: [{Key: app, Value: !Ref AppTag}]
+
+  WebsiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebsiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub '${WebsiteBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  # Runs before the cache, so a preview page is never served without the password.
+  RequestFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-request'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Password for the preview, and one host name for the site
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub |
+        var crypto = require('crypto');
+        var HOST = '${DomainName}', PASSWORD_HASH = '${PasswordHash}';
+        function handler(event) {
+          var request = event.request, headers = request.headers;
+          if (headers.host && headers.host.value !== HOST) {
+            return {statusCode: 301, statusDescription: 'Moved Permanently',
+                    headers: {location: {value: 'https://' + HOST + request.uri}}};
+          }
+          if (PASSWORD_HASH) {
+            var given = headers.authorization ? headers.authorization.value : '';
+            if (crypto.createHash('sha256').update(given).digest('hex') !== PASSWORD_HASH) {
+              return {statusCode: 401, statusDescription: 'Unauthorized',
+                      headers: {'www-authenticate': {value: 'Basic realm="Preview", charset="UTF-8"'},
+                                'cache-control': {value: 'no-store'}}};
+            }
+          }
+          if (request.uri === '/stats') {
+            return {statusCode: 301, statusDescription: 'Moved Permanently', headers: {location: {value: '/stats/'}}};
+          }
+          if (request.uri.endsWith('/')) request.uri += 'index.html';
+          return request;
+        }
+
+  WebsiteOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-website'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Each page already carries a strict Content-Security-Policy tag. frame-ancestors only works as a header.
+  SecurityHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-security-headers'
+        SecurityHeadersConfig:
+          ContentSecurityPolicy: {ContentSecurityPolicy: "frame-ancestors 'none'", Override: true}
+          ContentTypeOptions: {Override: true}
+          FrameOptions: {FrameOption: DENY, Override: true}
+          ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: false
+            Override: true
+        CustomHeadersConfig: !If
+          - IsPrivate
+          - Items:
+              - {Header: X-Robots-Tag, Value: 'noindex, nofollow', Override: true}
+          - !Ref AWS::NoValue
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Ref DomainName
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        DefaultRootObject: index.html
+        Aliases:
+          - !Ref DomainName
+          - !If [HasAlternateDomain, !Ref AlternateDomainName, !Ref AWS::NoValue]
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        Origins:
+          - Id: website
+            DomainName: !GetAtt WebsiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebsiteOriginAccessControl.Id
+            S3OriginConfig: {OriginAccessIdentity: ''}
+          - Id: api
+            DomainName: !Sub '${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+            CustomOriginConfig: {OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2]}
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad          # Managed-CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac  # Managed-AllViewerExceptHostHeader
+            ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt RequestFunction.FunctionMetadata.FunctionARN
+        # S3 answers 403 for a missing file, because CloudFront may not list the bucket.
+        CustomErrorResponses:
+          - {ErrorCode: 403, ResponseCode: 404, ResponsePagePath: /404.html, ErrorCachingMinTTL: 60}
+        DefaultCacheBehavior:
+          TargetOriginId: website
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6  # Managed-CachingOptimized
+          ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt RequestFunction.FunctionMetadata.FunctionARN
+      Tags: [{Key: app, Value: !Ref AppTag}]
+
+  DnsRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        - Name: !Ref DomainName
+          Type: A
+          AliasTarget: {DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2}
+        - Name: !Ref DomainName
+          Type: AAAA
+          AliasTarget: {DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2}
+
+  AlternateDnsRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Condition: HasAlternateDomain
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        - Name: !Ref AlternateDomainName
+          Type: A
+          AliasTarget: {DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2}
+        - Name: !Ref AlternateDomainName
+          Type: AAAA
+          AliasTarget: {DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2}
+
+  # Totals only: one number per hour, page and action. See api/handler.py.
+  CountsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: month, AttributeType: S}
+        - {AttributeName: slot, AttributeType: S}
+      KeySchema:
+        - {AttributeName: month, KeyType: HASH}
+        - {AttributeName: slot, KeyType: RANGE}
+      Tags: [{Key: app, Value: !Ref AppTag}]
+
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${AWS::StackName}-admins'
+      UserPoolTier: LITE
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      AccountRecoverySetting:
+        RecoveryMechanisms: [{Name: verified_email, Priority: 1}]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+        InviteMessageTemplate:
+          EmailSubject: !Sub 'Your admin login for ${DomainName}'
+          EmailMessage: !Sub >-
+            You can now see the stats for ${DomainName}.<br><br>
+            Sign in at https://${DomainName}/stats/ with<br>email: {username}<br>temporary password: {####}<br><br>
+            You'll choose your own password the first time. The temporary one expires in 7 days.
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: true
+          RequireUppercase: false
+          RequireNumbers: true
+          RequireSymbols: false
+          TemporaryPasswordValidityDays: 7
+      UserPoolTags:
+        app: !Ref AppTag
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub '${AWS::StackName}-${AWS::AccountId}'
+      UserPoolId: !Ref UserPool
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: stats
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: [!Sub 'https://${DomainName}/stats/']
+      LogoutURLs: [!Sub 'https://${DomainName}/stats/']
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 1
+      TokenValidityUnits: {AccessToken: minutes, IdToken: minutes, RefreshToken: days}
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+
+  # The sign-in token travels in X-Auth, because the preview's password already uses Authorization.
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Description: !Sub 'Usage totals for ${DomainName} (reached through CloudFront at /api/*)'
+      DefaultRouteSettings: {ThrottlingRateLimit: 10, ThrottlingBurstLimit: 40}
+      Auth:
+        DefaultAuthorizer: Admins
+        Authorizers:
+          Admins:
+            IdentitySource: $request.header.X-Auth
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${UserPool}'
+              audience: [!Ref UserPoolClient]
+      Tags:
+        app: !Ref AppTag
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-api'
+      RetentionInDays: 14
+      Tags: [{Key: app, Value: !Ref AppTag}]
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ApiLogGroup
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-api'
+      Runtime: python3.13
+      Architectures: [arm64]
+      Handler: handler.handler
+      CodeUri: api/
+      MemorySize: 256
+      Timeout: 10
+      Environment:
+        Variables: {TABLE: !Ref CountsTable}
+      Policies:
+        - Statement:
+            - {Effect: Allow, Action: [dynamodb:UpdateItem, dynamodb:Query], Resource: !GetAtt CountsTable.Arn}
+      Tags:
+        app: !Ref AppTag
+      Events:
+        Count: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /api/count, Method: POST, Auth: {Authorizer: NONE}}}
+        Stats: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /api/stats, Method: GET}}
+
+  AppBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasAlertEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub '${AWS::StackName}-app'
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: !Ref AppBudgetUsd, Unit: USD}
+        CostFilters:
+          TagKeyValue: [!Sub 'user:app$${AppTag}']
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
+        - Notification: {NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
+
+Outputs:
+  WebsiteBucketName:
+    Value: !Ref WebsiteBucket
+  DistributionId:
+    Value: !Ref Distribution
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  SignInDomain:
+    Value: !Sub '${AWS::StackName}-${AWS::AccountId}.auth.${AWS::Region}.amazoncognito.com'
+  CloudFrontURL:
+    Value: !Sub 'https://${Distribution.DomainName}'

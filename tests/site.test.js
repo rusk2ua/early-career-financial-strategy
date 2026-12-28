@@ -14,15 +14,15 @@ test('internal links and anchors exist', () => {
     if (a) assert.ok(page[p || f].includes(`id="${a}"`), `${f} -> ${h}`);
   }
 });
-test('nothing loads from another site, and connections are blocked', () => {
+test('nothing loads from another site, and pages can only connect to this one', () => {
   for (const f of files) {
     assert.ok(!/(src|srcset)="https?:/.test(page[f]), f);
-    assert.ok(page[f].includes("connect-src 'none'"), f);
-    assert.ok(page[f].includes("doesn't collect or store your data"), f);
+    assert.ok(page[f].includes("connect-src 'self'"), f);
+    assert.ok(page[f].includes("never sees or stores what you type"), f);
   }
 });
 test('no storage, cookies or network calls in the scripts', () => {
-  for (const f of fs.readdirSync('docs/js').filter((n) => n.endsWith('.js'))) assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(fs.readFileSync('docs/js/' + f, 'utf8')), f);
+  for (const f of fs.readdirSync('docs/js').filter((n) => n.endsWith('.js') && n !== 'count.js')) assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(fs.readFileSync('docs/js/' + f, 'utf8')), f);
 });
 test('every calculator has Reset, a save-first prompt and a download', () => {
   const calcs = files.filter((f) => page[f].includes('<form'));
@@ -52,4 +52,11 @@ test('regression: PDF text avoids the half sign, which cuts off the rest of a li
 });
 test('every page ends with the not-financial-advice note', () => {
   for (const f of files) { const foot = page[f].split('<footer>')[1]; assert.ok(foot.includes("It isn't financial advice") && foot.includes('fee-only financial advisor'), f); }
+});
+test('the counter sends only the page, the action and an error or address, and stores nothing', () => {
+  const code = fs.readFileSync('docs/js/count.js', 'utf8');
+  assert.equal(code.match(/fetch\(/g).length, 1);
+  assert.ok(code.includes("JSON.stringify({ page, action, detail })"));
+  assert.ok(!/\.value|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|sendBeacon|WebSocket/.test(code));
+  for (const f of files) assert.ok(page[f].includes('src="js/count.js"'), f);
 });

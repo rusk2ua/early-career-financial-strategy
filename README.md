@@ -10,7 +10,7 @@ Version: 2026.12.22.4
 
 - **Guides:** debt and savings, accounts, investing, work and pay, retiring early, and the 2027 numbers with sources
 - **Calculators:** paycheck and budget, growth and the cost of waiting, pay off debt or invest, and retire-early target
-- **Privacy:** the site doesn't collect or store data. Calculators run in the browser, results download as a PDF or CSV, and every calculator has a Reset button
+- **Privacy:** calculators run in the browser and never send what you type. The site counts visits and downloads as anonymous totals only (`docs/js/count.js`), results download as a PDF or CSV, and every calculator has a Reset button
 
 ## Turn on the site
 
@@ -41,6 +41,12 @@ The IRS usually publishes new limits in October and November. Update `src/figure
 Tested: the tax, growth, target and debt math, internal links, that no page loads anything from another site, and that nothing is written to browser storage. Pages, downloads and Reset were checked in Chrome at desktop and phone widths.
 
 Not tested: Safari and Firefox, screen readers, and state tax, which is a single rate the reader enters.
+
+## Host on AWS
+
+`deploy/deploy.sh site` publishes `main` to payfutureyou.com, and `deploy/deploy.sh preview` publishes another branch to preview.payfutureyou.com behind a password. Both are a private S3 bucket behind CloudFront. Each also has a stats page at `/stats`, with anonymous totals from one small Lambda and a table. Give someone a login with `deploy/invite.sh`. Commits to `main` don't reach AWS until you run the script.
+
+You need the AWS CLI (2.32 or later), the AWS SAM CLI, a sign-in to the right account (`aws login --profile payfutureyou`), and a `deploy/.env` file with `ACCOUNT_ID` and `ALERT_EMAIL`. The other settings are at the top of the script.
 
 ## PDF export
 
