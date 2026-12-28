@@ -12,7 +12,8 @@
 #   PREVIEW_REF=remote/branch what `preview` publishes by default
 #   AWS_PROFILE=payfutureyou  AWS_REGION=us-east-2  APP_BUDGET_USD=5
 # The preview user name is "preview". Its password is made on the first run and kept in PASSWORD_FILE.
-# Needs: AWS CLI v2, git, openssl.
+# The stats page is at /stats on each site. Give someone a login with deploy/invite.sh.
+# Needs: AWS CLI v2, AWS SAM CLI, git, openssl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
@@ -74,12 +75,20 @@ params+=("CertificateArn=$(aws cloudformation describe-stacks --region us-east-1
   --query "Stacks[0].Outputs[?OutputKey=='CertificateArn'].OutputValue" --output text)")
 
 say "Stack $STACK"
-aws cloudformation deploy --region "$REGION" --stack-name "$STACK" --template-file deploy/template.yaml \
-  --no-fail-on-empty-changeset --tags "app=$APP_TAG" --parameter-overrides "${params[@]}"
+sam deploy --region "$REGION" --stack-name "$STACK" --template-file deploy/template.yaml --resolve-s3 \
+  --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset --tags "app=$APP_TAG" --parameter-overrides "${params[@]}"
 output() {
   aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" \
     --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
 }
+
+# The stats page goes next to the site's pages, with its settings and the list of pages that offer exports.
+cp -R deploy/stats "$build/docs/stats"
+exporters=$(cd "$build/docs" && grep -l 'id="download-pdf"' ./*.html | sed "s#^\./\(.*\)#'\1'#" | paste -sd, -)
+cat > "$build/docs/stats/config.js" <<EOF
+export const CONFIG = { domain: '$(output SignInDomain)', client: '$(output UserPoolClientId)' };
+export const EXPORTERS = [$exporters];
+EOF
 
 say "Uploading the pages"
 bucket=$(output WebsiteBucketName)

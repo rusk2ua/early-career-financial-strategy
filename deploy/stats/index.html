@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Site stats | Early Career Financial Strategy</title>
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="stats.css">
+<script type="module" src="stats.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="wordmark" href="/">Early Career Financial Strategy</a>
+<span id="who"></span><button type="button" id="sign-out" hidden>Sign out</button></div></header>
+<main class="wrap">
+<h1>Site stats</h1>
+<section id="signed-out" hidden>
+<p class="lede">Sign in to see how people use the site.</p>
+<div class="row"><button type="button" class="go" id="sign-in">Sign in</button></div>
+</section>
+<p id="message" role="status">Loading…</p>
+<div id="report" hidden>
+<div class="controls">
+<div class="f"><label for="range">Dates</label><select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select></div>
+<div class="f"><label for="page">Page</label><select id="page"><option value="">All pages</option></select></div>
+</div>
+<dl class="tiles" id="tiles"></dl>
+<h2>Issues</h2>
+<div id="issues"></div>
+<h2>Over time</h2>
+<div class="f measure"><label for="measure">Show</label><select id="measure"></select></div>
+<div id="chart"></div>
+<details><summary>Show these numbers as a table</summary><div id="days"></div></details>
+<h2>By page</h2>
+<div id="pages"></div>
+<p class="private">These are anonymous totals. A visit starts when someone arrives from outside the site, so one person who comes back twice counts as two visits. "Used" counts page views where someone changed a number. Browsers that ask not to be tracked aren't counted. Dates are in your time zone.</p>
+</div>
+</main>
+</body>
+</html>
