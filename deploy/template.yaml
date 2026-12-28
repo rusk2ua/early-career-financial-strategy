@@ -225,12 +225,10 @@ Resources:
         - {AttributeName: slot, KeyType: RANGE}
       Tags: [{Key: app, Value: !Ref AppTag}]
 
-  # Email addresses match in any capitalization. AWS can't change that setting later, only in a new pool.
-  AdminPool:
+  UserPool:
     Type: AWS::Cognito::UserPool
     Properties:
-      UserPoolName: !Sub '${AWS::StackName}-stats-admins'
-      UsernameConfiguration: {CaseSensitive: false}
+      UserPoolName: !Sub '${AWS::StackName}-admins'
       UserPoolTier: LITE
       UsernameAttributes: [email]
       AutoVerifiedAttributes: [email]
@@ -242,8 +240,7 @@ Resources:
           EmailSubject: !Sub 'Your admin login for ${DomainName}'
           EmailMessage: !Sub >-
             You can now see the stats for ${DomainName}.<br><br>
-            Sign in at https://${DomainName}/stats/ with this email address: {username}<br><br>
-            Temporary password (letters and numbers only):<br>{####}<br><br>
+            Sign in at https://${DomainName}/stats/ with<br>email: {username}<br>temporary password: {####}<br><br>
             You'll choose your own password the first time. The temporary one expires in 7 days.
       Policies:
         PasswordPolicy:
@@ -256,16 +253,16 @@ Resources:
       UserPoolTags:
         app: !Ref AppTag
 
-  AdminPoolDomain:
+  UserPoolDomain:
     Type: AWS::Cognito::UserPoolDomain
     Properties:
-      Domain: !Sub '${AWS::StackName}-stats'
-      UserPoolId: !Ref AdminPool
+      Domain: !Sub '${AWS::StackName}-${AWS::AccountId}'
+      UserPoolId: !Ref UserPool
 
-  AdminPoolClient:
+  UserPoolClient:
     Type: AWS::Cognito::UserPoolClient
     Properties:
-      UserPoolId: !Ref AdminPool
+      UserPoolId: !Ref UserPool
       ClientName: stats
       GenerateSecret: false
       AllowedOAuthFlowsUserPoolClient: true
@@ -293,8 +290,8 @@ Resources:
           Admins:
             IdentitySource: $request.header.X-Auth
             JwtConfiguration:
-              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${AdminPool}'
-              audience: [!Ref AdminPoolClient]
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${UserPool}'
+              audience: [!Ref UserPoolClient]
       Tags:
         app: !Ref AppTag
 
@@ -350,10 +347,10 @@ Outputs:
   DistributionId:
     Value: !Ref Distribution
   UserPoolId:
-    Value: !Ref AdminPool
+    Value: !Ref UserPool
   UserPoolClientId:
-    Value: !Ref AdminPoolClient
+    Value: !Ref UserPoolClient
   SignInDomain:
-    Value: !Sub '${AWS::StackName}-stats.auth.${AWS::Region}.amazoncognito.com'
+    Value: !Sub '${AWS::StackName}-${AWS::AccountId}.auth.${AWS::Region}.amazoncognito.com'
   CloudFrontURL:
     Value: !Sub 'https://${Distribution.DomainName}'
