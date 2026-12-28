@@ -54,7 +54,9 @@ zone=$(aws route53 list-hosted-zones-by-name --dns-name "$ZONE_NAME" --max-items
 [[ -n "$zone" && "$zone" != None ]] || fail "No hosted zone for $ZONE_NAME in account $account."
 zone="${zone##*/}"
 
-params=("DomainName=$DOMAIN" "AlternateDomainName=$ALT" "HostedZoneId=$zone" "AppTag=$APP_TAG")
+# SAM refuses blank values, so leave those out.
+params=("DomainName=$DOMAIN" "HostedZoneId=$zone" "AppTag=$APP_TAG")
+if [[ -n "$ALT" ]]; then params+=("AlternateDomainName=$ALT"); fi
 if [[ "$1" == preview ]]; then
   if [[ ! -s "$PASSWORD_FILE" ]]; then
     mkdir -p "$(dirname "$PASSWORD_FILE")"
@@ -64,7 +66,8 @@ if [[ "$1" == preview ]]; then
   params+=("PasswordHash=$(printf 'Basic %s' "$token" | openssl dgst -sha256 -r | cut -d' ' -f1)")
 else
   # One budget covers both sites: they share the app tag.
-  params+=("AlertEmail=${ALERT_EMAIL:-}" "AppBudgetUsd=${APP_BUDGET_USD:-5}")
+  params+=("AppBudgetUsd=${APP_BUDGET_USD:-5}")
+  if [[ -n "${ALERT_EMAIL:-}" ]]; then params+=("AlertEmail=$ALERT_EMAIL"); fi
 fi
 
 say "Certificate (the first time can take several minutes)"
