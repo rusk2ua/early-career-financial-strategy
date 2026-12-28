@@ -42,6 +42,12 @@ Tested: the tax, growth, target and debt math, internal links, that no page load
 
 Not tested: Safari and Firefox, screen readers, and state tax, which is a single rate the reader enters.
 
+## Host on AWS
+
+`deploy/deploy.sh site` publishes `main` to payfutureyou.com, and `deploy/deploy.sh preview` publishes another branch to preview.payfutureyou.com behind a password. Both are a private S3 bucket behind CloudFront. There are no servers and no visitor data. Commits to `main` don't reach AWS until you run the script.
+
+You need the AWS CLI (2.32 or later), a sign-in to the right account (`aws login --profile payfutureyou`), and a `deploy/.env` file with `ACCOUNT_ID` and `ALERT_EMAIL`. The other settings are at the top of the script.
+
 ## PDF export
 
 `docs/js/pdf.js` builds the PDFs in the browser with a copy of [jsPDF](https://github.com/parallax/jsPDF) 4.2.1 kept in `docs/js/vendor/`. It loads only when someone asks for a PDF. The links in each PDF come from `src/sources.json`, which also fills the list on the 2027 numbers page. If the fonts ever change, run `python3 tools/fonts.py`.
