@@ -24,16 +24,21 @@ if (missing) {
 }
 
 document.addEventListener('input', () => count('use'));
+let resetAfterPdf = false;
 document.addEventListener('click', (e) => {
   const id = e.target.closest?.('button')?.id;
   if (id === 'download' || id === 'reset-save') count('csv', undefined, 20);
   if (id === 'reset-save' || id === 'reset-only') count('reset', undefined, 20);
+  if (id === 'download-pdf' || id === 'reset-save-pdf') resetAfterPdf = id === 'reset-save-pdf';
 });
 // A PDF is counted when it has been made, which the page announces in its status line.
+// "Save PDF, then reset" resets only after that, so its reset is counted then too.
 const status = document.querySelector('#save-status');
 if (status) new MutationObserver(() => {
-  if (status.textContent === 'PDF downloaded.') count('pdf', undefined, 20);
-  else if (status.textContent.startsWith("The PDF couldn't")) count('pdf-failed', undefined, 20);
+  if (status.textContent === 'PDF downloaded.') {
+    count('pdf', undefined, 20);
+    if (resetAfterPdf) count('reset', undefined, 20);
+  } else if (status.textContent.startsWith("The PDF couldn't")) count('pdf-failed', undefined, 20);
 }).observe(status, { childList: true });
 // Script errors: the file and line only, never the message.
 window.addEventListener('error', (e) => {
