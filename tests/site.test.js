@@ -60,3 +60,7 @@ test('the counter sends only the page, the action and an error or address, and s
   assert.ok(!/\.value|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|sendBeacon|WebSocket/.test(code));
   for (const f of files) assert.ok(page[f].includes('src="js/count.js"'), f);
 });
+test('regression: the debt page gives the SAVE notice dates and the final 30-day notice', () => {
+  assert.ok(!page['debt.html'].includes('into 2027'));
+  for (const s of ['Notices began July 1, 2026', 'by the end of 2026', 'a final notice gives you 30 more']) assert.ok(page['debt.html'].includes(s), s);
+});
